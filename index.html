@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E652F">
-<title>OSG Campo: iluminación</title>
+<title>OSG Campo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -253,6 +253,34 @@ input[type=date].ci,input[type=time].ci{font-size:15px;padding-right:0}
 .mbtns.col{flex-direction:column}
 .btn.rojo{background:var(--no);color:#fff;box-shadow:0 8px 18px rgba(180,35,24,.22)}
 @keyframes sube{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.agentes{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.agcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:20px;padding:12px 12px 12px 12px;box-shadow:var(--sombra-s);font:inherit;color:var(--texto);cursor:pointer;border:1.5px solid #E3EBE0}
+.agcard:active,.agcard:focus-visible{border-color:var(--brote);outline:none}
+.agcard .mico{margin:0}
+.agcard .agt{flex:1;min-width:0}
+.agcard b{display:block;font-size:16px;font-weight:600}
+.agcard small{display:block;font-size:13px;color:var(--suave);margin-top:2px;line-height:1.35}
+.agcard .chev{color:var(--suave);flex:none}
+.agcard .chev svg.ic{width:20px;height:20px}
+.tag.ag{display:inline-flex;align-items:center;gap:5px;background:var(--okb);color:var(--bosque);font-weight:600;vertical-align:1px}
+.tag.ag svg.ic{width:14px;height:14px}
+.cli .tag.ag{margin-left:6px;font-size:11.5px;padding:2px 9px}
+p.cli:has(> .tag.ag:only-child) .tag.ag{margin-left:0}
+.lect.l2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);margin-bottom:10px}
+.lect .pri input{font-size:26px}
+.lect.l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lect.sec input{font-size:17px;font-weight:600;min-height:30px}
+.hint.lhint{margin-top:8px}
+.chips.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chips.g2 .chip{text-align:center;padding:10px 12px}
+.grid2.ancho1{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 6px}
+.op{border:none;background:#fff;border-radius:18px;padding:11px 13px;box-shadow:var(--sombra-s);font:inherit;text-align:left;cursor:pointer;color:var(--texto)}
+.op b{display:block;font-size:16px;font-weight:700}
+.op small{display:block;font-size:12px;color:var(--suave);line-height:1.3;margin-top:2px}
+.op.on{background:var(--grad);color:#fff}.op.on small{color:rgba(255,255,255,.88)}
+.op:focus-visible{outline:3px solid var(--brote);outline-offset:2px}
+h2.sec .req{font-size:inherit}
 @media (prefers-reduced-motion:reduce){.mbox{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -274,9 +302,29 @@ input[type=date].ci,input[type=time].ci{font-size:15px;padding-right:0}
 
 <script>
 'use strict';
-const APP_VERSION = '1.2';
-const AGENTE = 'ILUMINACIÓN';
+const APP_VERSION = '2.0';
 const MAX_FOTOS = 4;
+// Agentes de la app. Los monitoreos guardados con la v1.2 son todos de iluminación.
+const AGENTES = {
+  'ILUMINACIÓN': {clave:'ILUMINACIÓN', nombre:'Iluminación', letra:'I', icono:'foco', archivo:'ILUMINACION', desc:'Lux por punto, de 1 a 5 lecturas',
+    equipos:[{k:'luxometro', t:'Luxómetro (marca, modelo, serie)', corto:'Luxómetro', icono:'medidor', ph:'Extech 407026, serie A.047558'}]},
+  'SONOMETRÍA': {clave:'SONOMETRÍA', nombre:'Sonometría', letra:'S', icono:'sonido', archivo:'SONOMETRIA', desc:'Nivel de ruido Leq en dB(A) por punto',
+    equipos:[{k:'sonometro', t:'Sonómetro (marca, modelo, serie, clase)', corto:'Sonómetro', icono:'sonido', ph:'CRIFFER Octava Plus, serie 20121200, clase 2'},
+      {k:'calibrador', t:'Calibrador acústico', corto:'Calibrador', icono:'medidor', ph:'CRIFFER CR-2 Plus, serie 37001458'},
+      {k:'jornada', t:'Jornada evaluada', corto:'Jornada', icono:'hora', ph:'8 h/día, 6 días por semana'}]}
+};
+const agenteDe = m => AGENTES[m && m.agente] || AGENTES['ILUMINACIÓN'];
+const esSono = m => agenteDe(m).clave === 'SONOMETRÍA';
+// Sonometría: atenuación de la protección auditiva, criterio NIOSH (como el informe de Gloria: orejera NRR 30 da 17,25 dB)
+const PROTECCIONES = [
+  {k:'NO UTILIZA', t:'No utiliza', xls:'NO UTILIZA', f:null},
+  {k:'OREJERA', t:'Orejera', xls:'OREJERA', f:0.75},
+  {k:'TAPÓN DE ESPUMA', t:'Tapón de espuma', xls:'TAPÓN DE ESPUMA', f:0.5},
+  {k:'OTRO TAPÓN', t:'Otro tapón', xls:'TAPÓN', f:0.3}
+];
+const proteccion = k => PROTECCIONES.find(p => p.k === k);
+const LMPS = [{db:85, t:'85 dB(A)', d:'Jornada de 8 horas'}, {db:65, t:'65 dB(A)', d:'Atención constante y alta exigencia intelectual'}];
+const CRITERIO_NRR = '(NRR − 7) × 0,75 en orejeras; × 0,5 en tapones de espuma; × 0,3 en otros tapones (criterio NIOSH)';
 
 // Niveles mínimos de la R.M. 375-2008-TR (los de 200, 300 y 500 lux con el mismo texto del consolidado)
 const ACTIVIDADES = [
@@ -307,13 +355,14 @@ const slug = s => sinTildes(s).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace
 const up = s => String(s || '').trim().toUpperCase();
 const codigoDe = (m, n) => `${m.prefijo}-${pad(n, 3)}`;
 const actividad = lux => ACTIVIDADES.find(a => a.lux === Number(lux));
-function prefijoAuto(cliente, sede){
+function prefijoAuto(cliente, sede, letra = 'I'){
   const a = sinTildes(cliente).toUpperCase().replace(/[^A-Z0-9]/g, '');
   const b = sinTildes(sede).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return (a[0] || '') + (b[0] || '') + 'I';
+  return (a[0] || '') + (b[0] || '') + letra;
 }
 function num(v){ if(v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
 function fmtLux(n){ return (Math.round(n * 10) / 10).toLocaleString('es-PE', {maximumFractionDigits:1}); }
+function fmtDb(n){ return (Math.round(n * 100) / 100).toLocaleString('es-PE', {maximumFractionDigits:2}); }
 let toastT;
 function toast(msg, ms=3200){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
@@ -343,7 +392,9 @@ const ICONOS = {
   empresa:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 12.5h18"/>',
   casa:'<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
   grupo:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c2.4.6 4 2.4 4 5.4"/>',
-  chev:'<path d="M9 18l6-6-6-6"/>'
+  chev:'<path d="M9 18l6-6-6-6"/>',
+  sonido:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  orejera:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ''}</svg>`;
 // Campo con ícono a la izquierda y la etiqueta dentro de la caja
@@ -368,6 +419,26 @@ function evaluar(lecturas, nivel){
   if(v.length < 5) r.avisos.push(`${v.length} de 5 lecturas registradas.`);
   return r;
 }
+// Sonometría: Leq con protección = Leq − NRR ajustado; se compara con el LMP y el límite de acción (LMP − 3)
+const esNum = v => typeof v === 'number' && isFinite(v);
+function evaluarSono(x){
+  const r = {leq:null, nrrAj:null, leqProt:null, lmp:null, la:null, estado:null, avisos:[]};
+  if(!esNum(x.leq)) return r;
+  r.leq = x.leq;
+  const pr = proteccion(x.proteccion);
+  if(pr && pr.f && esNum(x.nrr)) r.nrrAj = Math.round(Math.max(0, (x.nrr - 7) * pr.f) * 100) / 100;
+  r.leqProt = Math.round((r.nrrAj != null ? x.leq - r.nrrAj : x.leq) * 100) / 100;
+  const lmp = Number(x.lmp) || null;
+  if(lmp){ r.lmp = lmp; r.la = lmp - 3; r.estado = r.leqProt > lmp ? 'NO CUMPLE' : (r.leqProt > r.la ? 'LIMITE' : 'CUMPLE'); }
+  if(x.leq < 30 || x.leq > 140) r.avisos.push(`El Leq de ${fmtDb(x.leq)} dB(A) está fuera de lo habitual (30 a 140): revisa el valor.`);
+  if(esNum(x.lmin) && x.lmin > x.leq) r.avisos.push('El Lmin no puede ser mayor que el Leq.');
+  if(esNum(x.lmax) && x.lmax < x.leq) r.avisos.push('El Lmax no puede ser menor que el Leq.');
+  if(esNum(x.lpeak) && esNum(x.lmax) && x.lpeak < x.lmax) r.avisos.push('El Lpeak suele ser mayor que el Lmax: revísalo.');
+  if(lmp && r.nrrAj != null && x.leq > lmp && r.leqProt <= lmp) r.avisos.push(`Sin la protección auditiva superaría el LMP (${fmtDb(x.leq)} dB(A) medidos).`);
+  return r;
+}
+const txtEstadoSono = e => e === 'CUMPLE' ? 'CUMPLE' : e === 'LIMITE' ? 'LÍMITE DE ACCIÓN' : e === 'NO CUMPLE' ? 'NO CUMPLE' : '';
+const txtEstadoSonoXls = e => e === 'CUMPLE' ? 'CUMPLE' : e === 'LIMITE' ? 'CUMPLE (SUPERA EL LÍMITE DE ACCIÓN)' : e === 'NO CUMPLE' ? 'NO CUMPLE' : '';
 const clsEstado = e => e === 'NO CUMPLE' ? 'NO' : (e || '');
 const txtEstado = e => e === 'CUMPLE' ? 'POSIBLE CUMPLE' : e === 'LIMITE' ? 'AL LÍMITE' : e === 'NO CUMPLE' ? 'POSIBLE NO CUMPLE' : '';
 
@@ -439,6 +510,16 @@ function elegir({icono = '', tono = '', titulo = '', texto = '', botones = [], c
       <div class="mbtns ${col ? 'col' : ''}">${botones.map(b => `<button class="btn ${b.cls || ''}" data-m-k="${b.k}">${esc(b.t)}</button>`).join('')}</div>`);
   });
 }
+// Ventana para elegir el agente del monitoreo nuevo; devuelve la clave del agente o null
+function elegirAgente(){
+  if(modalRes) cerrarModal(null);
+  return new Promise(res => {
+    modalRes = res;
+    abrirModal(`<h3>Nuevo monitoreo</h3><p>¿Qué agente vas a medir?</p>
+      <div class="agentes">${Object.values(AGENTES).map(a => `<button class="agcard" data-m-k="${esc(a.clave)}"><span class="mico">${ic(a.icono)}</span><span class="agt"><b>${esc(a.nombre)}</b><small>${esc(a.desc)}</small></span><span class="chev">${ic('chev')}</span></button>`).join('')}</div>
+      <div class="mbtns"><button class="btn" data-m-k="">Cancelar</button></div>`);
+  });
+}
 const confirmar = (texto, {titulo = '', si = 'Aceptar', no = 'Cancelar', peligro = false} = {}) =>
   elegir({titulo, texto:`<p>${esc(texto)}</p>`, botones:[{k:'no', t:no}, {k:'si', t:si, cls:peligro ? 'rojo' : 'primary'}]}).then(k => k === 'si');
 
@@ -452,7 +533,7 @@ function go(view, params={}, modo='push'){
 }
 window.addEventListener('popstate', async e => {
   if(modalAbierto()){ // el botón atrás cierra la ventana abierta y se queda en la pantalla
-    const desdeAtras = S.modalAtras; cerrarModal(null);
+    const desdeAtras = S.modalAtras; S.cerroAtras = !!desdeAtras; cerrarModal(null);
     if(!desdeAtras) history.pushState({view:S.view, monId:S.monId, puntoId:S.puntoId}, '');
     return;
   }
@@ -512,22 +593,23 @@ async function vInicio(){
   const tarjetas = ms.map(m => {
     const mp = ps.filter(p => p.monitoreoId === m.id);
     const pend = mp.filter(p => !m.ultimoExport || p.modificado > m.ultimoExport).length;
+    const ag = agenteDe(m);
     return `<button class="card mon" data-a="abrirMon" data-id="${m.id}">
-      <span class="mico">${ic('foco')}</span>
+      <span class="mico">${ic(ag.icono)}</span>
       <span class="mx"><div class="mcli">${esc(m.cliente)}</div><div class="msede">${esc(m.sede)}</div>
-        <div class="mdat"><span class="tag">${mp.length} punto${mp.length===1?'':'s'}</span><span class="tag cod">${esc(codigoDe(m, m.siguiente))}</span>
+        <div class="mdat"><span class="tag ag">${esc(ag.nombre)}</span><span class="tag">${mp.length} punto${mp.length===1?'':'s'}</span><span class="tag cod">${esc(codigoDe(m, m.siguiente))}</span>
         ${mp.length ? (pend ? `<span class="tag warn">${pend} sin exportar</span>` : `<span class="tag ok">Exportado</span>`) : ''}</div></span>
       <span class="chev">${ic('chev')}</span>
     </button>`;
   }).join('');
   return `<section class="wrap">
-    ${ms.length ? `<p class="saludo">${nombre ? `Hola, ${esc(nombre)}` : 'Hola'}</p><h1 class="tit">Monitoreos de iluminación</h1>` : ''}
+    ${ms.length ? `<p class="saludo">${nombre ? `Hola, ${esc(nombre)}` : 'Hola'}</p><h1 class="tit">Monitoreos</h1>` : ''}
     ${bor && ms.some(m => m.id === bor.monId) ? `<div class="aviso"><b>Hay un punto sin guardar</b> (${esc(bor.form.codigo)}). Puede pasar si el celular cerró la app al abrir la cámara.
       <div class="row"><button class="btn primary sm" data-a="retomar">Continuar</button><button class="btn sm" data-a="descartarBorrador">Descartar</button></div></div>` : ''}
     ${S.instalar ? `<div class="okbox"><b>Instala la app en este equipo</b> para usarla sin señal y proteger los datos.<br><button class="btn primary full" data-a="instalar">Instalar</button></div>` : ''}
     ${ms.length ? `<h2 class="sec">En este equipo <span class="cnt">${ms.length}</span></h2>${tarjetas}`
       : `<div class="bienv"><div class="bico">${ic('foco')}</div><h2>Registro de campo</h2>
-          <p>Anota los puntos de iluminación con sus lecturas y fotos, aunque no haya señal. Al terminar, exporta el Excel y las fotos.</p></div>`}
+          <p>Anota los puntos de iluminación y sonometría con sus mediciones y fotos, aunque no haya señal. Al terminar, exporta el Excel y las fotos.</p></div>`}
     <p style="text-align:center;margin:22px 0 0"><button class="btn link" data-a="verGuia">${ic('foco')} Ver la guía de uso</button></p>
     <p class="foot">${esc(prot)}${prot && est ? '<br>' : ''}${esc(est)}<br>OSG Registro de campo v${APP_VERSION}</p>
   </section>
@@ -535,19 +617,19 @@ async function vInicio(){
 }
 
 // ---------------- vista: formulario de monitoreo ----------------
-// Regla: en cada equipo hay un solo monitoreo activo por cliente + sede.
+// Regla: en cada equipo hay un solo monitoreo activo por cliente + sede + agente.
 //  · Continuar (complemento): se sigue en el mismo monitoreo y el código continúa (GHI-121…).
 //  · Nuevo monitoreo en la misma sede: empieza en 001 y reemplaza al anterior, solo si ya está todo exportado.
 function partirCodigo(c){ const i = c.lastIndexOf('-'); return {pre:c.slice(0, i), n:parseInt(c.slice(i + 1), 10)}; }
 const limpiarPrefijo = p => up(p).replace(/[^A-Z0-9]/g, '');
-const claveSede = (cliente, sede) => slug(cliente) + '|' + slug(sede);
+const claveSede = (cliente, sede, agente = '') => slug(cliente) + '|' + slug(sede) + (agente ? '|' + agente : '');
 async function resumenMonitoreos(){
   const ms = await getAll('monitoreos'), ps = await getAll('puntos');
   return ms.map(m => {
     const mp = ps.filter(p => p.monitoreoId === m.id).sort((x, y) => x.n - y.n);
     const prefijos = new Set([m.prefijo, ...mp.map(p => partirCodigo(p.codigo).pre)]);
     const maxN = {}; mp.forEach(p => { const c = partirCodigo(p.codigo); maxN[c.pre] = Math.max(maxN[c.pre] || 0, c.n); });
-    return {id:m.id, m, etiqueta:`${m.cliente} ${m.sede}`, clave:claveSede(m.cliente, m.sede), n:mp.length,
+    return {id:m.id, m, etiqueta:`${m.cliente} ${m.sede}`, agente:agenteDe(m).clave, clave:claveSede(m.cliente, m.sede, agenteDe(m).clave), claveSola:claveSede(m.cliente, m.sede), n:mp.length,
       primero:mp[0] ? mp[0].codigo : '', ultimo:mp.length ? mp[mp.length - 1].codigo : '',
       pend:mp.filter(p => !m.ultimoExport || p.modificado > m.ultimoExport).length, prefijos, maxN};
   });
@@ -560,33 +642,38 @@ async function vMonForm(){
       S.mform = {...m, prefijoManual:true, res};
     }else{
       const base = S.presetDe ? res.find(r => r.id === S.presetDe) : null;
-      const u = base ? base.m : ([...res].sort((x, y) => y.m.creado - x.m.creado)[0] || {}).m || {};
+      const ag = base ? agenteDe(base.m) : (AGENTES[S.agenteNuevo] || AGENTES['ILUMINACIÓN']);
+      const recientes = [...res].sort((x, y) => y.m.creado - x.m.creado);
+      const ult = (recientes[0] || {}).m || {}; // técnico del último monitoreo
+      const u = base ? base.m : (recientes.find(r => r.agente === ag.clave) || {}).m || {}; // equipos del último monitoreo de este agente
+      const equipos = {}; ag.equipos.forEach(q => { equipos[q.k] = u[q.k] || ''; });
       S.mform = base
-        ? {cliente:u.cliente, sede:u.sede, prefijo:u.prefijo, prefijoManual:true, siguiente:1, tecnico:u.tecnico || '', luxometro:u.luxometro || '',
+        ? {agente:ag.clave, cliente:u.cliente, sede:u.sede, prefijo:u.prefijo, prefijoManual:true, siguiente:1, tecnico:u.tecnico || '', ...equipos,
            domicilio:u.domicilio || '', contacto:u.contacto || '', trabajadores:u.trabajadores || '', expuestos:u.expuestos || '', modo:'nuevo', reemplazaId:base.id,
            aceptado:true, pendAceptado:base.pend, res}
-        : {cliente:'', sede:'', prefijo:'', prefijoManual:false, siguiente:1, tecnico:u.tecnico || '', luxometro:u.luxometro || '',
+        : {agente:ag.clave, cliente:'', sede:'', prefijo:'', prefijoManual:false, siguiente:1, tecnico:ult.tecnico || '', ...equipos,
            domicilio:'', contacto:'', trabajadores:'', expuestos:'', modo:null, reemplazaId:null, res};
-      S.presetDe = null;
+      S.presetDe = null; S.agenteNuevo = null;
     }
   }
   const f = S.mform;
-  const nuevo = !f.id;
+  const nuevo = !f.id, ag = agenteDe(f);
   const dl = k => [...new Set(f.res.map(r => r.m[k]))].map(v => `<option value="${esc(v)}">`).join('');
   return `<section class="wrap">
+    <p class="cli">${chipAgente(ag)}</p>
     <h1 class="tit">${nuevo ? 'Nuevo monitoreo' : 'Datos del monitoreo'}</h1>
     <p class="sub">Un monitoreo es un cliente en una sede. Puede durar varios días: cada punto guarda su fecha y hora.</p>
     <div id="errores"></div>
     ${campo('empresa', 'Cliente', true, `<input class="ci up" data-m="cliente" list="dlCli" value="${esc(f.cliente)}" placeholder="GLORIA" autocomplete="off"><datalist id="dlCli">${dl('cliente')}</datalist>`)}
     ${campo('ubic', 'Sede', true, `<input class="ci up" data-m="sede" list="dlSede" value="${esc(f.sede)}" placeholder="HUACHIPA" autocomplete="off"><datalist id="dlSede">${dl('sede')}</datalist>`)}
-    <div id="mismaSede">${nuevo ? cajaMismaSede(f) : ''}</div>
+    <div id="mismaSede">${nuevo ? cajaMismaSede(f) + cajaOtroAgente(f) : ''}</div>
     <div class="grid2">
       ${campo('numero', 'Prefijo', true, `<input class="ci up" data-m="prefijo" value="${esc(f.prefijo)}" maxlength="8" autocomplete="off">`)}
       ${campo('numero', nuevo ? 'Empieza en N°' : 'Próximo N°', true, `<input class="ci" data-m="siguiente" type="number" inputmode="numeric" min="1" value="${esc(f.siguiente)}">`)}
     </div>
     <p class="hint" id="ejCodigo">${textoCodigo(f)}</p>
     ${campo('puesto', 'Técnico responsable', true, `<input class="ci" data-m="tecnico" value="${esc(f.tecnico)}" autocomplete="name">`)}
-    ${campo('medidor', 'Luxómetro (marca, modelo, serie)', false, `<input class="ci" data-m="luxometro" value="${esc(f.luxometro)}" placeholder="Extech 407026, serie A.047558">`)}
+    ${ag.equipos.map(q => campo(q.icono, q.t, false, `<input class="ci" data-m="${q.k}" value="${esc(f[q.k] || '')}" placeholder="${esc(q.ph)}">`)).join('\n    ')}
     <h2 class="sec">Datos del centro <small>opcional</small></h2>
     ${campo('casa', 'Domicilio de la sede', false, `<input class="ci up" data-m="domicilio" value="${esc(f.domicilio)}">`)}
     ${campo('puesto', 'Persona de contacto', false, `<input class="ci" data-m="contacto" value="${esc(f.contacto)}">`)}
@@ -598,7 +685,16 @@ async function vMonForm(){
   </section>
   <div class="bar"><button class="btn" data-a="atras">Cancelar</button><button class="btn primary" data-a="guardarMon">${nuevo ? 'Crear monitoreo' : 'Guardar'}</button></div>`;
 }
-const mismaSede = f => (f.cliente && f.sede) ? f.res.find(r => r.clave === claveSede(f.cliente, f.sede) && r.id !== f.id) : null;
+const mismaSede = f => (f.cliente && f.sede) ? f.res.find(r => r.clave === claveSede(f.cliente, f.sede, agenteDe(f).clave) && r.id !== f.id) : null;
+const chipAgente = ag => `<span class="tag ag">${ic(ag.icono)}${esc(ag.nombre)}</span>`;
+// La misma sede ya está en el equipo con otro agente: se ofrece copiar los datos del centro
+const CAMPOS_CENTRO = ['domicilio', 'contacto', 'trabajadores', 'expuestos'];
+const otroAgente = f => (!f.id && f.cliente && f.sede) ? f.res.find(r => r.claveSola === claveSede(f.cliente, f.sede) && r.agente !== agenteDe(f).clave && CAMPOS_CENTRO.some(k => r.m[k])) : null;
+function cajaOtroAgente(f){
+  const e = otroAgente(f); if(!e || f.copiadoDe === e.id || mismaSede(f)) return '';
+  return `<div class="okbox"><b>${esc(e.etiqueta)} ya está en este equipo con ${esc(agenteDe(e.m).nombre.toLowerCase())}.</b> Puedes usar sus datos del centro: domicilio, contacto y trabajadores.
+    <button class="btn primary full" data-a="copiarCentro" data-id="${e.id}">Usar sus datos</button></div>`;
+}
 function cajaMismaSede(f){
   const e = mismaSede(f); if(!e) return '';
   const datos = esc(datosMon(e));
@@ -621,7 +717,7 @@ async function pedirNuevo(e){
     const ok = await confirmar(`Se ${e.pend === 1 ? 'perderá' : 'perderán'} ${nPuntos(e.pend)} sin exportar de ${e.etiqueta}. Esto no se puede deshacer.`, {titulo:'¿Empezar de todos modos?', si:'Sí', peligro:true});
     return ok ? 'nuevo' : null;
   }
-  const k = await elegir({icono:'foco', titulo:'Nuevo monitoreo en esta sede',
+  const k = await elegir({icono:agenteDe(e.m).icono, titulo:'Nuevo monitoreo en esta sede',
     texto:`<p>Empezará en ${esc(e.m.prefijo)}-001. Al crearlo, se eliminará del equipo el monitoreo anterior de ${esc(e.etiqueta)} (${esc(datos)}), que ya está exportado.</p>`,
     botones:[{k:'no', t:'Cancelar'}, {k:'nuevo', t:'Nuevo monitoreo', cls:'primary'}]});
   return k === 'nuevo' ? 'nuevo' : null;
@@ -630,7 +726,7 @@ function textoCodigo(f){
   const pre = limpiarPrefijo(f.prefijo), n = parseInt(f.siguiente, 10) || 1;
   let t = `Próximo código: <b>${esc((pre || '???') + '-' + pad(n, 3))}</b>.`;
   t += !f.id
-    ? ' El prefijo se arma solo (cliente + sede + I). Si este monitoreo complementa uno que se hizo en otro equipo, pon aquí el número que sigue al último (ej. 121).'
+    ? ` El prefijo se arma solo (cliente + sede + ${agenteDe(f).letra}).` + ' Si este monitoreo complementa uno que se hizo en otro equipo, pon aquí el número que sigue al último (ej. 121).'
     : ' Puedes cambiarlo al empezar otra jornada, siempre que sea mayor que el último código de este monitoreo.';
   return t;
 }
@@ -639,11 +735,11 @@ function onInputMon(el){
   f[k] = el.value;
   if(k === 'prefijo') f.prefijoManual = true;
   if((k === 'cliente' || k === 'sede') && !f.prefijoManual){
-    f.prefijo = prefijoAuto(f.cliente, f.sede); const p = $('[data-m="prefijo"]'); if(p) p.value = f.prefijo;
+    f.prefijo = prefijoAuto(f.cliente, f.sede, agenteDe(f).letra); const p = $('[data-m="prefijo"]'); if(p) p.value = f.prefijo;
   }
   if((k === 'cliente' || k === 'sede') && !f.id){
     const e = mismaSede(f); if(!e || e.id !== f.reemplazaId){ f.modo = null; f.reemplazaId = null; }
-    $('#mismaSede').innerHTML = cajaMismaSede(f);
+    $('#mismaSede').innerHTML = cajaMismaSede(f) + cajaOtroAgente(f);
   }
   const ej = $('#ejCodigo'); if(ej) ej.innerHTML = textoCodigo(f);
 }
@@ -659,7 +755,7 @@ async function guardarMon(){
   const e = !f.id ? mismaSede(f) : null;
   if(e && (f.modo !== 'nuevo' || f.reemplazaId !== e.id)) err.push(`Ya hay un monitoreo de ${e.etiqueta} en este equipo: elige arriba si lo continúas o empiezas uno nuevo.`);
   if(prefijo){
-    const otro = f.res.find(r => r.id !== f.id && r.id !== f.reemplazaId && r.prefijos.has(prefijo) && r.clave !== claveSede(cliente, sede));
+    const otro = f.res.find(r => r.id !== f.id && r.id !== f.reemplazaId && r.prefijos.has(prefijo) && r.clave !== claveSede(cliente, sede, agenteDe(f).clave));
     if(otro) err.push(`El prefijo ${prefijo} ya lo usa ${otro.etiqueta} en este equipo. Cambia el prefijo para que los códigos no se confundan.`);
   }
   if(!sig || sig < 1) err.push('El número del código debe ser 1 o mayor.');
@@ -673,10 +769,12 @@ async function guardarMon(){
     if(r === 'exportar'){ S.mform = null; go('monitoreo', {monId:e.id}, 'replace'); exportar(null, false); return; }
     if(r !== 'nuevo') return;
   }
-  const datos = {cliente, sede, prefijo, siguiente:sig, tecnico:f.tecnico.trim(), luxometro:(f.luxometro||'').trim(), domicilio:up(f.domicilio), contacto:(f.contacto||'').trim(), trabajadores:f.trabajadores, expuestos:f.expuestos};
+  const ag = agenteDe(f);
+  const datos = {cliente, sede, prefijo, siguiente:sig, tecnico:f.tecnico.trim(), domicilio:up(f.domicilio), contacto:(f.contacto||'').trim(), trabajadores:f.trabajadores, expuestos:f.expuestos};
+  ag.equipos.forEach(q => { datos[q.k] = (f[q.k] || '').trim(); });
   const ops = []; let m;
   if(f.id){ m = await get('monitoreos', f.id); Object.assign(m, datos); }
-  else m = {id:uid(), agente:AGENTE, ...datos, nInicial:sig, creado:Date.now(), ultimoExport:null};
+  else m = {id:uid(), agente:ag.clave, ...datos, nInicial:sig, creado:Date.now(), ultimoExport:null};
   if(e){ // reemplaza al anterior de la misma sede
     ops.push({st:'monitoreos', del:e.id});
     for(const p of await puntosDe(e.id)){ ops.push({st:'puntos', del:p.id}); (p.fotos || []).forEach(id => ops.push({st:'fotos', del:id})); }
@@ -708,19 +806,23 @@ async function vMonitoreo(){
   if(!m){ S.view = 'inicio'; S.monId = null; history.replaceState({view:'inicio'}, ''); return vInicio(); }
   const ps = await puntosDe(m.id);
   const pend = ps.filter(p => !m.ultimoExport || p.modificado > m.ultimoExport).length;
-  const lista = [];
+  const lista = [], ag = agenteDe(m), sono = esSono(m);
   for(const p of [...ps].reverse()){
     const f0 = p.fotos && p.fotos[0] ? await get('fotos', p.fotos[0]) : null;
-    const ev = evaluar(p.lecturas, p.actividadLux);
+    const ev = sono ? evaluarSono(p) : evaluar(p.lecturas, p.actividadLux);
+    const medida = sono
+      ? `${ev.leqProt != null ? fmtDb(ev.leqProt) : '–'} <span class="u">/ ${p.lmp} dB(A)</span><span class="estado ${clsEstado(ev.estado)}">${txtEstadoSono(ev.estado)}</span>`
+      : `${ev.prom != null ? fmtLux(ev.prom) : '–'} <span class="u">/ ${p.actividadLux} lux</span><span class="estado ${clsEstado(ev.estado)}">${txtEstado(ev.estado)}</span>`;
     lista.push(`<button class="card punto ${clsEstado(ev.estado)}" data-a="abrirPunto" data-id="${p.id}">
       <span class="pimg">${f0 ? `<img src="${urlDe(f0.blob)}" alt="">` : '<span class="noimg"></span>'}</span>
       <span class="px">
         <span class="p1"><span class="pc">${esc(p.codigo)}</span><span class="ph">${fmtFecha(p.fecha)} ${esc(p.hora)}</span></span>
-        <div class="lx">${ev.prom != null ? fmtLux(ev.prom) : '–'} <span class="u">/ ${p.actividadLux} lux</span><span class="estado ${clsEstado(ev.estado)}">${txtEstado(ev.estado)}</span></div>
+        <div class="lx">${medida}</div>
         <div class="pa">${esc(p.area)}${p.subarea ? ' / ' + esc(p.subarea) : ''}</div>
-        <div class="pd">${esc(p.puesto)}</div></span>
+        <div class="pd">${esc(sono ? p.punto : p.puesto)}</div></span>
     </button>`);
   }
+  const eq0 = ag.equipos[0];
   const parcial = pend && m.ultimoExport && pend < ps.length;
   const respaldo = !ps.length ? '' : `<div class="card expo">
       <div class="ehead"><span class="mico ${pend ? 'amb' : ''}">${ic('descarga')}</span><div>
@@ -733,9 +835,9 @@ async function vMonitoreo(){
         : `<button class="btn full" data-a="exportar">Volver a exportar todo</button>`}
     </div>`;
   return `<section class="wrap">
-    <div class="titfila"><div><p class="cli">${esc(m.cliente)}</p><h1 class="tit">${esc(m.sede)}</h1></div>
+    <div class="titfila"><div><p class="cli">${esc(m.cliente)} ${chipAgente(ag)}</p><h1 class="tit">${esc(m.sede)}</h1></div>
       <button class="btn sm" data-a="editarMon">${ic('editar')} Editar</button></div>
-    <p class="sub">Técnico: ${esc(m.tecnico)}${m.luxometro ? `<br>Luxómetro: ${esc(m.luxometro)}` : ''}</p>
+    <p class="sub">Técnico: ${esc(m.tecnico)}${m[eq0.k] ? `<br>${eq0.corto}: ${esc(m[eq0.k])}` : ''}</p>
     <div class="stats">
       <div class="stat"><span class="sv">${ps.length}</span><span class="sl">Puntos</span></div>
       <button class="stat" id="proxBtn" data-a="editarMon"><span class="sv cod" id="proxCod">${esc(codigoDe(m, m.siguiente))}</span><span class="sl">Próximo ${ic('editar')}</span></button>
@@ -754,6 +856,22 @@ async function vMonitoreo(){
 async function vPunto(){
   const m = await get('monitoreos', S.monId);
   const ps = await puntosDe(m.id);
+  return esSono(m) ? vPuntoSono(m, ps) : vPuntoIlum(m, ps);
+}
+// Evidencia, observaciones y botones: iguales para todos los agentes
+function pieFormPunto(f, ejemplo){
+  return `<h2 class="sec">Evidencia</h2>
+    <div class="fotobtns"><button type="button" class="btn primary cam" data-a="foto" data-src="inCamara">${ic('camara')} Tomar foto <i class="req" style="color:#fff">*</i></button><button type="button" class="btn" data-a="foto" data-src="inGaleria">${ic('galeria')} Galería</button></div>
+    <div class="thumbs" id="thumbs"></div>
+    ${campo('nota', 'Observaciones de campo', false, `<textarea class="ci" data-f="observaciones" placeholder="${esc(ejemplo)}">${esc(f.observaciones)}</textarea>`, 'area')}
+    <p class="hint" id="obsHint"></p>
+    ${!f.nuevo ? `<div class="sep"></div><button class="btn danger full" data-a="borrarPunto">Eliminar este punto</button>` : ''}
+  </section>
+  <div class="bar">${f.nuevo
+    ? `<button class="btn" data-a="guardarPunto" data-sig="0">Guardar</button><button class="btn primary" data-a="guardarPunto" data-sig="1">Guardar y siguiente</button>`
+    : `<button class="btn" data-a="atras">Cancelar</button><button class="btn primary" data-a="guardarPunto" data-sig="0">Guardar cambios</button>`}</div>`;
+}
+async function vPuntoIlum(m, ps){
   if(!S.form){
     if(S.puntoId){
       const p = await get('puntos', S.puntoId);
@@ -791,19 +909,66 @@ async function vPunto(){
     <p class="hint" id="actDesc">${act ? esc(act.tarea) : ''}</p>
     <div class="lect">${[0,1,2,3,4].map(i => `<div><label for="l${i}">L${i+1}</label><input id="l${i}" data-l="${i}" inputmode="decimal" enterkeyhint="next" value="${f.lecturas[i] ?? ''}" autocomplete="off" aria-label="Lectura ${i+1} en lux"></div>`).join('')}</div>
     <div id="eval"></div>
-    <h2 class="sec">Evidencia</h2>
-    <div class="fotobtns"><button type="button" class="btn primary cam" data-a="foto" data-src="inCamara">${ic('camara')} Tomar foto <i class="req" style="color:#fff">*</i></button><button type="button" class="btn" data-a="foto" data-src="inGaleria">${ic('galeria')} Galería</button></div>
-    <div class="thumbs" id="thumbs"></div>
-    ${campo('nota', 'Observaciones de campo', false, `<textarea class="ci" data-f="observaciones" placeholder="Ej.: luminaria apagada, sombra del equipo, luz natural…">${esc(f.observaciones)}</textarea>`, 'area')}
-    <p class="hint" id="obsHint"></p>
-    ${!f.nuevo ? `<div class="sep"></div><button class="btn danger full" data-a="borrarPunto">Eliminar este punto</button>` : ''}
-  </section>
-  <div class="bar">${f.nuevo
-    ? `<button class="btn" data-a="guardarPunto" data-sig="0">Guardar</button><button class="btn primary" data-a="guardarPunto" data-sig="1">Guardar y siguiente</button>`
-    : `<button class="btn" data-a="atras">Cancelar</button><button class="btn primary" data-a="guardarPunto" data-sig="0">Guardar cambios</button>`}</div>`;
+    ${pieFormPunto(f, 'Ej.: luminaria apagada, sombra del equipo, luz natural…')}`;
+}
+// ---------- sonometría ----------
+const NUM_SONO = {leq:'El Leq medido', nrr:'El NRR', lmin:'El Lmin', lmax:'El Lmax', lpeak:'El Lpeak', tiempo:'El tiempo de medición'};
+const datosSonoForm = f => ({leq:num(f.leq), nrr:num(f.nrr), lmin:num(f.lmin), lmax:num(f.lmax), lpeak:num(f.lpeak), tiempo:num(f.tiempo), proteccion:f.proteccion, lmp:f.lmp});
+const txtNum = v => v == null ? '' : String(v);
+async function vPuntoSono(m, ps){
+  if(!S.form){
+    if(S.puntoId){
+      const p = await get('puntos', S.puntoId);
+      const fotos = [];
+      for(const id of p.fotos || []){ const f = await get('fotos', id); if(f) fotos.push({id, blob:f.blob, nuevo:false}); }
+      S.form = {nuevo:false, id:p.id, codigo:p.codigo, area:p.area, subarea:p.subarea, punto:p.punto, actividad:p.actividad, fecha:p.fecha, hora:p.hora,
+        tiempo:txtNum(p.tiempo), leq:txtNum(p.leq), lmin:txtNum(p.lmin), lmax:txtNum(p.lmax), lpeak:txtNum(p.lpeak), proteccion:p.proteccion, modelo:p.modelo || '',
+        nrr:txtNum(p.nrr), lmp:p.lmp, observaciones:p.observaciones || '', fotos, borradas:[], dirty:false};
+      return htmlPuntoSono(m, ps);
+    }
+    const ult = ps[ps.length - 1];
+    S.form = {nuevo:true, codigo:codigoDe(m, m.siguiente), area:ult ? ult.area : '', subarea:ult ? ult.subarea : '', punto:'', actividad:'',
+      fecha:hoyISO(), hora:horaAhora(), tiempo:ult ? txtNum(ult.tiempo) : '', leq:'', lmin:'', lmax:'', lpeak:'',
+      proteccion:ult ? ult.proteccion : null, modelo:ult ? ult.modelo || '' : '', nrr:ult ? txtNum(ult.nrr) : '', lmp:ult ? ult.lmp : null,
+      observaciones:'', fotos:[], borradas:[], dirty:false};
+  }
+  return htmlPuntoSono(m, ps);
+}
+function htmlPuntoSono(m, ps){
+  const f = S.form;
+  const sug = k => [...new Set(ps.map(p => p[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+  const pr = proteccion(f.proteccion);
+  const dec = (k, etiqueta) => `<div><label for="s_${k}">${etiqueta}</label><input id="s_${k}" data-f="${k}" inputmode="decimal" value="${esc(f[k])}" autocomplete="off"></div>`;
+  return `<section class="wrap">
+    <div class="cabp"><span class="mico">${ic('sonido')}</span><div><div class="k">${f.nuevo ? 'Nuevo punto' : 'Editando punto'} en ${esc(m.sede)}</div><div class="codigo">${esc(f.codigo)}</div></div></div>
+    <div id="errores"></div>
+    <div class="grid2">
+      ${campo('fecha', 'Fecha', true, `<input class="ci" type="date" data-f="fecha" value="${esc(f.fecha)}">`)}
+      ${campo('hora', 'Hora', true, `<input class="ci" type="time" data-f="hora" value="${esc(f.hora)}">`)}
+    </div>
+    <h2 class="sec">Lugar</h2>
+    ${campo('area', 'Área', true, `<input class="ci up" data-f="area" list="dlArea" value="${esc(f.area)}" autocomplete="off"><datalist id="dlArea">${sug('area')}</datalist>`)}
+    ${campo('subarea', 'Subárea', false, `<input class="ci up" data-f="subarea" list="dlSub" value="${esc(f.subarea)}" autocomplete="off"><datalist id="dlSub">${sug('subarea')}</datalist>`)}
+    ${campo('ubic', 'Punto de medición', true, `<input class="ci up" data-f="punto" list="dlPun" value="${esc(f.punto)}" autocomplete="off"><datalist id="dlPun">${sug('punto')}</datalist>`)}
+    ${campo('puesto', 'Actividad', true, `<input class="ci up" data-f="actividad" list="dlAct" value="${esc(f.actividad)}" autocomplete="off"><datalist id="dlAct">${sug('actividad')}</datalist>`)}
+    <h2 class="sec">Medición</h2>
+    <div class="lect l2"><div class="pri"><label for="s_leq">Leq medido dB(A) <i class="req">*</i></label><input id="s_leq" data-f="leq" inputmode="decimal" value="${esc(f.leq)}" autocomplete="off"></div>${dec('tiempo', 'Tiempo (min)')}</div>
+    <div class="lect l3 sec">${dec('lmin', 'Lmin')}${dec('lmax', 'Lmax')}${dec('lpeak', 'Lpeak')}</div>
+    <p class="hint lhint">Lmin, Lmax y Lpeak son opcionales.</p>
+    <h2 class="sec">Protección auditiva <i class="req">*</i></h2>
+    <div class="chips g2">${PROTECCIONES.map(p => `<button type="button" class="chip ${f.proteccion === p.k ? 'on' : ''}" data-a="prot" data-v="${esc(p.k)}">${esc(p.t)}</button>`).join('')}</div>
+    <div id="protDatos" ${pr && pr.f ? '' : 'hidden'}><div class="grid2 ancho1">
+      ${campo('orejera', 'Modelo', false, `<input class="ci up" data-f="modelo" list="dlMod" value="${esc(f.modelo)}" placeholder="3M PELTOR H10A" autocomplete="off"><datalist id="dlMod">${sug('modelo')}</datalist>`)}
+      ${campo('numero', 'NRR (dB)', true, `<input class="ci" data-f="nrr" inputmode="decimal" value="${esc(f.nrr)}" autocomplete="off">`)}
+    </div></div>
+    <h2 class="sec">LMP (R.M. 375-2008-TR) <i class="req">*</i></h2>
+    <div class="ops">${LMPS.map(l => `<button type="button" class="op ${Number(f.lmp) === l.db ? 'on' : ''}" data-a="lmp" data-v="${l.db}"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></button>`).join('')}</div>
+    <div id="eval"></div>
+    ${pieFormPunto(f, 'Ej.: máquina detenida, compresor cercano, ruido de fondo…')}`;
 }
 function actualizarEval(){
   const f = S.form, box = $('#eval'); if(!f || !box) return;
+  if(f.leq !== undefined) return actualizarEvalSono();
   const r = evaluar(f.lecturas.map(x => (typeof x === 'number' ? x : null)), Number(f.actividadLux) || null);
   const malas = f.lecturas.some(x => Number.isNaN(x));
   if(!r.n && !malas){ box.className = 'eval'; box.innerHTML = '<div class="e2">Ingresa de 1 a 5 lecturas. El promedio y la evaluación preliminar aparecen aquí.</div>'; $('#obsHint').textContent = ''; return; }
@@ -813,6 +978,25 @@ function actualizarEval(){
     ${f.actividadLux ? `<div class="e2">Mínimo exigido: ${f.actividadLux} lux. Evaluación preliminar, sin la corrección del luxómetro.${r.estado === 'LIMITE' ? ' Está hasta 10 % por debajo: el resultado final depende de la corrección.' : ''}</div>` : ''}
     ${(r.avisos.length || malas) ? `<ul>${malas ? '<li>Hay una lectura que no es un número.</li>' : ''}${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
   $('#obsHint').textContent = (r.estado === 'NO CUMPLE' || r.estado === 'LIMITE') ? 'Anota la posible causa: luego sirve para el fundamento del resultado y las recomendaciones.' : '';
+}
+function actualizarEvalSono(){
+  const f = S.form, box = $('#eval'); if(!f || !box) return;
+  const x = datosSonoForm(f), r = evaluarSono(x);
+  const malos = Object.keys(NUM_SONO).filter(k => Number.isNaN(x[k])).map(k => `${NUM_SONO[k]} no es un número.`);
+  if(r.leq == null){
+    box.className = 'eval'; box.innerHTML = `<div class="e2">Ingresa el Leq medido. Aquí aparecen el nivel con protección y la evaluación preliminar.</div>${malos.length ? `<ul>${malos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+    $('#obsHint').textContent = ''; return;
+  }
+  const pr = proteccion(f.proteccion);
+  const detalle = r.nrrAj != null
+    ? `Medido ${fmtDb(r.leq)} − NRR ajustado ${fmtDb(r.nrrAj)} (${pr.t.toLowerCase()}: (${fmtDb(x.nrr)} − 7) × ${fmtDb(pr.f)}).`
+    : pr && pr.f ? 'Falta el NRR para descontar la protección auditiva.' : pr ? 'Sin protección auditiva.' : 'Elige la protección auditiva.';
+  box.className = 'eval ' + clsEstado(r.estado);
+  box.innerHTML = `<div class="e1"><span><span class="prom">${fmtDb(r.leqProt)}<small>dB(A)</small></span><div class="e2" style="margin-top:4px">${r.nrrAj != null ? 'Leq con protección' : 'Leq medido'}</div></span>
+      <span class="est">${r.estado ? txtEstadoSono(r.estado) : 'Elige el LMP'}</span></div>
+    <div class="e2">${esc(detalle)}${r.lmp ? ` LMP ${r.lmp} dB(A), límite de acción ${r.la} dB(A).` : ''}${r.estado === 'LIMITE' ? ' Cumple, pero supera el límite de acción.' : ''}</div>
+    ${(r.avisos.length || malos.length) ? `<ul>${[...malos, ...r.avisos].map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+  $('#obsHint').textContent = (r.estado === 'NO CUMPLE' || r.estado === 'LIMITE') ? 'Anota la fuente de ruido y lo que observas: luego sirve para el fundamento del resultado y las recomendaciones.' : '';
 }
 function pintarFotos(){
   const box = $('#thumbs'); if(!box || !S.form) return;
@@ -825,6 +1009,7 @@ function onInputPunto(el){
     const k = el.dataset.f; f[k] = el.value;
     if(k === 'actividadLux'){ const a = actividad(el.value); $('#actDesc').textContent = a ? a.tarea : ''; actualizarEval(); }
     if(k === 'ubicacion') $$('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === up(el.value)));
+    if(f.leq !== undefined && k in NUM_SONO) actualizarEval();
   }
   f.dirty = true; guardarBorrador();
 }
@@ -859,8 +1044,32 @@ async function quitarFoto(i){
   if(foto.nuevo) await escribir([{st:'fotos', del:foto.id}]); else f.borradas.push(foto.id);
   f.fotos.splice(i, 1); f.dirty = true; guardarBorrador(); pintarFotos();
 }
+function erroresSono(f){
+  const err = [], x = datosSonoForm(f), pr = proteccion(f.proteccion);
+  if(!f.fecha) err.push('Falta la fecha.');
+  if(!f.hora) err.push('Falta la hora.');
+  if(!up(f.area)) err.push('Falta el área.');
+  if(!up(f.punto)) err.push('Falta el punto de medición.');
+  if(!up(f.actividad)) err.push('Falta la actividad.');
+  if(x.leq == null) err.push('Falta el Leq medido.');
+  Object.keys(NUM_SONO).forEach(k => { if(Number.isNaN(x[k])) err.push(`${NUM_SONO[k]} no es un número.`); else if(esNum(x[k]) && x[k] < 0) err.push(`${NUM_SONO[k]} no puede ser negativo.`); });
+  if(esNum(x.leq) && (x.leq < 1 || x.leq > 200)) err.push('Revisa el Leq medido: debe estar entre 1 y 200 dB(A).');
+  if(!pr) err.push('Elige la protección auditiva (o «No utiliza»).');
+  else if(pr.f && x.nrr == null) err.push('Falta el NRR de la protección auditiva.');
+  else if(pr.f && esNum(x.nrr) && x.nrr > 50) err.push('Revisa el NRR: suele estar entre 0 y 40 dB.');
+  if(!LMPS.some(l => l.db === Number(f.lmp))) err.push('Elige el LMP.');
+  if(!f.fotos.length) err.push('La foto del punto es obligatoria.');
+  return err;
+}
+function datosPuntoSono(f){
+  const x = datosSonoForm(f), pr = proteccion(f.proteccion);
+  return {area:up(f.area), subarea:up(f.subarea), punto:up(f.punto), actividad:up(f.actividad), fecha:f.fecha, hora:f.hora,
+    tiempo:x.tiempo, leq:x.leq, lmin:x.lmin, lmax:x.lmax, lpeak:x.lpeak, proteccion:pr.k, modelo:pr.f ? up(f.modelo) : '', nrr:pr.f ? x.nrr : null,
+    lmp:Number(f.lmp), observaciones:(f.observaciones || '').trim(), lecturas:[]};
+}
 async function guardarPunto(siguiente){
   if(S.guardando) return;
+  if(S.form && S.form.leq !== undefined) return guardarPuntoSono(siguiente);
   const f = S.form; const err = [];
   const lect = f.lecturas.filter(x => x !== null && x !== undefined);
   if(!f.fecha) err.push('Falta la fecha.');
@@ -886,6 +1095,29 @@ async function guardarPunto(siguiente){
     Object.assign(p, {area:up(f.area), subarea:up(f.subarea), linea:up(f.linea), puesto:up(f.puesto), ubicacion:up(f.ubicacion),
       fecha:f.fecha, hora:f.hora, lecturas:lect, actividadLux:a.lux, actividad:a.tarea, observaciones:(f.observaciones || '').trim(),
       fotos:f.fotos.map(x => x.id), modificado:Date.now()});
+    ops.push({st:'puntos', put:p});
+    f.fotos.filter(x => x.nuevo).forEach(x => ops.push({st:'fotos', put:{id:x.id, puntoId:p.id, blob:x.blob, creado:Date.now()}}));
+    f.borradas.forEach(id => ops.push({st:'fotos', del:id}));
+    await escribir(ops);
+    borrarBorrador(); S.form = null;
+    toast(`${p.codigo} guardado`);
+    if(siguiente) go('punto', {puntoId:null}, 'replace'); else atras();
+  }catch(e){ console.error(e); toast('No se pudo guardar: ' + e.message, 5000); }
+  finally{ S.guardando = false; $$('.bar .btn').forEach(b => b.disabled = false); }
+}
+async function guardarPuntoSono(siguiente){
+  const f = S.form, err = erroresSono(f);
+  if(err.length){ mostrarErrores(err); return; }
+  S.guardando = true; $$('.bar .btn').forEach(b => b.disabled = true);
+  try{
+    const m = await get('monitoreos', S.monId);
+    let p; const ops = [];
+    if(f.nuevo){
+      const n = m.siguiente; m.siguiente = n + 1;
+      p = {id:uid(), monitoreoId:m.id, n, codigo:codigoDe(m, n), creado:Date.now()};
+      ops.push({st:'monitoreos', put:m});
+    }else p = await get('puntos', f.id);
+    Object.assign(p, datosPuntoSono(f), {fotos:f.fotos.map(x => x.id), modificado:Date.now()});
     ops.push({st:'puntos', put:p});
     f.fotos.filter(x => x.nuevo).forEach(x => ops.push({st:'fotos', put:{id:x.id, puntoId:p.id, blob:x.blob, creado:Date.now()}}));
     f.borradas.forEach(id => ops.push({st:'fotos', del:id}));
@@ -1021,8 +1253,59 @@ function hojaDatos(m, ps, ahora){
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15"/>
 <cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="80" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
 }
+// Sonometría: mismo orden que el consolidado (A–H, Hora, Leq medido … Resultado, Observaciones) y al final los datos extra de campo
+const COLUMNAS_SONO = [
+  ['N°',6],['Código del punto',13],['Sede',13],['Área',22],['Subárea',22],['Punto de medición',28],['Actividad',30],['Fecha',12],['Hora',8],
+  ['Leq medido dB(A)',10],['Protección auditiva utilizada',24],['NRR (dB)',8],['NRR ajustado (dB)',10],['Leq con protección dB(A)',11],
+  ['LMP dB(A) (R.M. 375-2008-TR)',11],['Límite de acción dB(A)',10],['Leq con protección − LMP (dB)',12],['Resultado preliminar',20],
+  ['Observaciones de campo',42],['Tiempo de medición (min)',10],['Lmin dB(A)',9],['Lmax dB(A)',9],['Lpeak (dB)',9],['Fotos',24]
+];
+const celdaNum = (ref, v, s = 5) => esNum(v) ? cN(ref, v, s) : cS(ref, '-', s);
+const txtProteccion = p => { const pr = proteccion(p.proteccion); return !pr || !pr.f ? 'NO UTILIZA' : [pr.xls, p.modelo].filter(Boolean).join(' '); };
+function hojaRegistroSono(m, ps, fotosDe){
+  const ult = colL(COLUMNAS_SONO.length - 1);
+  const cols = COLUMNAS_SONO.map((c, i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('');
+  const filas = [`<row r="1" ht="48" customHeight="1">${COLUMNAS_SONO.map((c, i) => cS(colL(i) + '1', c[0], 1)).join('')}</row>`];
+  ps.forEach((p, k) => {
+    const r = k + 2, c = [], ev = evaluarSono(p), pr = proteccion(p.proteccion);
+    c.push(cN('A'+r, k + 1, 5), cS('B'+r, p.codigo, 5), cS('C'+r, m.sede, 2), cS('D'+r, p.area, 2), cS('E'+r, p.subarea || '-', 2),
+      cS('F'+r, p.punto, 2), cS('G'+r, p.actividad, 2), cN('H'+r, serialFecha(p.fecha), 3), cN('I'+r, serialHora(p.hora), 4));
+    c.push(cN('J'+r, p.leq, 5), cS('K'+r, txtProteccion(p), 2), celdaNum('L'+r, pr && pr.f ? p.nrr : null));
+    c.push(pr && pr.f && esNum(p.nrr) ? cF('M'+r, `MAX(0,(L${r}-7)*${pr.f})`, ev.nrrAj, 5) : cS('M'+r, '-', 5));
+    c.push(cF('N'+r, `IF(ISNUMBER(M${r}),J${r}-M${r},J${r})`, ev.leqProt, 5), cN('O'+r, p.lmp, 5), cF('P'+r, `O${r}-3`, p.lmp - 3, 5),
+      cF('Q'+r, `N${r}-O${r}`, Math.round((ev.leqProt - p.lmp) * 100) / 100, 5), cS('R'+r, txtEstadoSonoXls(ev.estado), 5), cS('S'+r, p.observaciones || '', 2));
+    c.push(celdaNum('T'+r, p.tiempo), celdaNum('U'+r, p.lmin), celdaNum('V'+r, p.lmax), celdaNum('W'+r, p.lpeak));
+    const fs = fotosDe[p.id] || [];
+    c.push(fs.length ? cF('X'+r, `HYPERLINK("FOTOS/${fs[0]}","${fs.join(', ')}")`, fs.join(', '), 7, true) : cS('X'+r, '', 2));
+    filas.push(`<row r="${r}">${c.join('')}</row>`);
+  });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${filas.join('')}</sheetData>
+<autoFilter ref="A1:${ult}${ps.length + 1}"/></worksheet>`;
+}
+function hojaDatosSono(m, ps, ahora){
+  const fechas = ps.map(p => p.fecha).sort();
+  const rango = !fechas.length ? '' : fechas[0] === fechas[fechas.length - 1] ? fmtFecha(fechas[0]) : `Del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length - 1])}`;
+  const areas = [...new Set(ps.map(p => p.area))].join(' · ');
+  const filas = [
+    ['Tipo de riesgo monitoreado', 'AGENTE FÍSICO – SONOMETRÍA'], ['Cliente', m.cliente], ['Sede', m.sede], ['Domicilio', m.domicilio || ''],
+    ['Fecha del monitoreo', rango], ['Áreas evaluadas', areas], ['N° de puntos medidos', ps.length], ['Códigos incluidos', rangoCodigos(ps)],
+    ['N° de trabajadores en el centro', m.trabajadores || ''], ['N° de trabajadores expuestos', m.expuestos || ''],
+    ['Persona de contacto', m.contacto || ''], ['Jornada evaluada', m.jornada || ''], ['Sonómetro', m.sonometro || ''], ['Calibrador acústico', m.calibrador || ''],
+    ['Criterio del NRR ajustado', CRITERIO_NRR], ['Técnico responsable del registro', m.tecnico],
+    ['Prefijo de codificación', m.prefijo], ['Exportado el', fmtFH(ahora)], ['Generado con', `OSG Registro de campo v${APP_VERSION}`]
+  ];
+  const rows = [`<row r="1" ht="22" customHeight="1">${cS('A1', 'DATOS DEL MONITOREO – SONOMETRÍA', 9)}</row>`];
+  filas.forEach(([k, v], i) => { const r = i + 3; rows.push(`<row r="${r}">${cS('A'+r, k, 8)}${typeof v === 'number' ? cN('B'+r, v, 2) : cS('B'+r, v, 2)}</row>`); });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15"/>
+<cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="80" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
+}
 function crearXlsx(m, ps, fotosDe, ahora){
-  const n = ps.length + 1, ult = colL(COLUMNAS.length - 1);
+  const sono = esSono(m);
+  const n = ps.length + 1, ult = colL((sono ? COLUMNAS_SONO : COLUMNAS).length - 1);
   return unir(zipPartes([
     {nombre:'[Content_Types].xml', datos:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
@@ -1033,8 +1316,8 @@ function crearXlsx(m, ps, fotosDe, ahora){
     {nombre:'xl/_rels/workbook.xml.rels', datos:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
     {nombre:'xl/styles.xml', datos:ESTILOS},
-    {nombre:'xl/worksheets/sheet1.xml', datos:hojaRegistro(m, ps, fotosDe)},
-    {nombre:'xl/worksheets/sheet2.xml', datos:hojaDatos(m, ps, ahora)}
+    {nombre:'xl/worksheets/sheet1.xml', datos:sono ? hojaRegistroSono(m, ps, fotosDe) : hojaRegistro(m, ps, fotosDe)},
+    {nombre:'xl/worksheets/sheet2.xml', datos:sono ? hojaDatosSono(m, ps, ahora) : hojaDatos(m, ps, ahora)}
   ]));
 }
 
@@ -1050,7 +1333,7 @@ async function exportar(btn, solo){
     const ahora = Date.now(), d = new Date(ahora);
     const rango = ps.length === 1 ? ps[0].codigo : `${ps[0].codigo}_a_${ps[ps.length - 1].codigo}`;
     const fs = ps.map(p => p.fecha).sort(), fechas = fs[0] === fs[fs.length - 1] ? fs[0] : `${fs[0]}_al_${fs[fs.length - 1]}`;
-    const base = `ILUMINACION_${slug(m.cliente)}_${slug(m.sede)}_${fechas}_${rango}`;
+    const base = `${agenteDe(m).archivo}_${slug(m.cliente)}_${slug(m.sede)}_${fechas}_${rango}`;
     const archivos = [], fotosDe = {};
     for(const p of ps){
       fotosDe[p.id] = [];
@@ -1077,7 +1360,30 @@ async function exportar(btn, solo){
 const acciones = {
   inicio: () => go('inicio', {monId:null, puntoId:null}),
   atras,
-  nuevoMon: () => { S.mform = null; S.presetDe = null; go('monForm', {monId:null}); },
+  nuevoMon: async () => {
+    history.pushState({view:S.view, monId:S.monId, puntoId:S.puntoId}, ''); S.modalAtras = true; S.cerroAtras = false;
+    const ag = await elegirAgente();
+    S.modalAtras = false;
+    if(!ag){ if(!S.cerroAtras) atras(); S.cerroAtras = false; return; }
+    S.mform = null; S.presetDe = null; S.agenteNuevo = ag; go('monForm', {monId:null}, 'replace');
+  },
+  copiarCentro: b => {
+    const f = S.mform, e = f.res.find(r => r.id === b.dataset.id); if(!e) return;
+    CAMPOS_CENTRO.forEach(k => { if(e.m[k] && !String(f[k] || '').trim()){ f[k] = e.m[k]; const el = $(`[data-m="${k}"]`); if(el) el.value = e.m[k]; } });
+    f.copiadoDe = e.id; $('#mismaSede').innerHTML = cajaMismaSede(f) + cajaOtroAgente(f);
+    toast('Datos del centro copiados');
+  },
+  prot: b => {
+    const f = S.form; if(!f) return; f.proteccion = b.dataset.v;
+    $$('[data-a="prot"]').forEach(c => c.classList.toggle('on', c === b));
+    const pr = proteccion(f.proteccion); $('#protDatos').hidden = !(pr && pr.f);
+    f.dirty = true; guardarBorrador(); actualizarEval();
+  },
+  lmp: b => {
+    const f = S.form; if(!f) return; f.lmp = Number(b.dataset.v);
+    $$('[data-a="lmp"]').forEach(c => c.classList.toggle('on', c === b));
+    f.dirty = true; guardarBorrador(); actualizarEval();
+  },
   nuevoEnSede: async () => {
     const e = (await resumenMonitoreos()).find(r => r.id === S.monId); if(!e) return;
     const r = await pedirNuevo(e);
@@ -1094,7 +1400,7 @@ const acciones = {
     if(r !== 'nuevo') return;
     Object.assign(f, {modo:'nuevo', reemplazaId:e.id, aceptado:true, pendAceptado:e.pend, siguiente:1, prefijo:e.m.prefijo, prefijoManual:true});
     $('[data-m="prefijo"]').value = f.prefijo; $('[data-m="siguiente"]').value = 1;
-    $('#mismaSede').innerHTML = cajaMismaSede(f); $('#ejCodigo').innerHTML = textoCodigo(f);
+    $('#mismaSede').innerHTML = cajaMismaSede(f) + cajaOtroAgente(f); $('#ejCodigo').innerHTML = textoCodigo(f);
   },
   editarMon: () => { S.mform = null; go('monForm'); },
   guardarMon, borrarMon,
@@ -1194,9 +1500,9 @@ const ILUSTRACIONES = {
     ${hoja(56, 204, -12, '#0E652F')}<circle cx="52" cy="78" r="5" fill="#FFED00"/><circle cx="276" cy="82" r="4" fill="#6CB85A"/>`)
 };
 const GUIA = [
-  {bienv:true, t:'Bienvenido', p:'Registra los monitoreos de iluminación en campo, con o sin señal, y llévate todo ordenado para el informe.'},
-  {il:'monitoreo', t:'Crea el monitoreo', p:'Escribe el cliente y la sede. El código de cada punto se arma solo: GHI-001, GHI-002…'},
-  {il:'medicion', t:'Mide y anota', p:'Registra el lugar, el tipo de actividad y de 1 a 5 lecturas. Verás el promedio y un resultado preliminar al instante.'},
+  {bienv:true, t:'Bienvenido', p:'Registra los monitoreos de iluminación y sonometría en campo, con o sin señal, y llévate todo ordenado para el informe.'},
+  {il:'monitoreo', t:'Crea el monitoreo', p:'Elige el agente y escribe el cliente y la sede. El código de cada punto se arma solo: GHI-001 en iluminación, GHS-001 en sonometría.'},
+  {il:'medicion', t:'Mide y anota', p:'Registra el lugar y la medición: lux en iluminación, dB(A) en sonometría. Verás un resultado preliminar al instante.'},
   {il:'foto', t:'Toma la foto', p:'Cada punto lleva su foto, guardada con su código. Todo queda en el celular aunque no tengas señal.'},
   {il:'exportar', t:'Exporta al terminar', p:'Al final de cada jornada, exporta un ZIP con el Excel y las fotos. Lo encuentras en la carpeta Descargas.'}
 ];
@@ -1209,7 +1515,7 @@ function abrirGuia({desdeSplash = false} = {}){
     <div class="gpista" id="gpista">${GUIA.map((g, i) => `<section class="gslide${g.bienv ? ' gbienv' : ''}" aria-label="Paso ${i + 1} de ${GUIA.length}">
       ${g.bienv
         ? `<div class="gcab${desdeSplash ? ' espera' : ''}"><img src="logo-osg.png" alt="OSG"><div class="gnom">OCCUPATIONAL<br>SAFETY<br>GROUP</div></div><div class="gbloque"><h2>${esc(g.t)}</h2><p>${esc(g.p)}</p></div>`
-        : `<div class="gil">${ILUSTRACIONES[g.il]()}</div><h2>${esc(g.t)}</h2><p>${esc(g.p).replace(/GHI-\d{3}…?/g, m => `<span class="nw">${m}</span>`)}</p>`}</section>`).join('')}</div>
+        : `<div class="gil">${ILUSTRACIONES[g.il]()}</div><h2>${esc(g.t)}</h2><p>${esc(g.p).replace(/GH[IS]-\d{3}…?/g, m => `<span class="nw">${m}</span>`)}</p>`}</section>`).join('')}</div>
     <div class="gpie"><div class="gpuntos" id="gpuntos">${GUIA.slice(1).map(() => '<i></i>').join('')}</div><button class="btn primary" data-g="sig" id="gsig">Comenzar</button></div>`;
   document.body.appendChild(el);
   const pista = $('#gpista'); let idx = 0;

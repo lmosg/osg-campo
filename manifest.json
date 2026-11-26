@@ -1,7 +1,7 @@
 {
   "name": "OSG Registro de campo",
   "short_name": "OSG Campo",
-  "description": "Registro de monitoreos de iluminación en campo, sin necesidad de señal.",
+  "description": "Registro de monitoreos de iluminación y sonometría en campo, sin necesidad de señal.",
   "lang": "es-PE",
   "start_url": "./index.html",
   "scope": "./",
