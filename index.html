@@ -53,6 +53,7 @@ h2.sec small{font-weight:400;color:var(--suave);font-size:13px}
 .btn:active{transform:scale(.98)}
 .btn.primary{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(0,150,64,.28)}
 .btn.big{width:100%;min-height:58px;font-size:16.5px}
+@media (max-width:370px){.btn.big.largo{font-size:15px;gap:6px}}
 .btn.full{width:100%}
 .btn.sm{min-height:38px;padding:7px 14px;font-size:13.5px}
 .btn.danger{color:var(--no)}
@@ -281,6 +282,49 @@ p.cli:has(> .tag.ag:only-child) .tag.ag{margin-left:0}
 .op.on{background:var(--grad);color:#fff}.op.on small{color:rgba(255,255,255,.88)}
 .op:focus-visible{outline:3px solid var(--brote);outline-offset:2px}
 h2.sec .req{font-size:inherit}
+.lect.l3b{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+.lect.l3b > div:not(.pri) input{font-size:17px;font-weight:600}
+.campo.tmed{padding-left:16px}
+@media (max-width:400px){.grid2.ret{grid-template-columns:minmax(0,1fr)}}
+.hm{display:flex;align-items:baseline;gap:4px;min-width:0}
+.hm input.ci{width:2.2em;min-width:0;flex:none;text-align:center;padding:0}
+.hm i{font-style:normal;font-size:13px;color:var(--suave);margin-right:6px}
+.btn.retirar{margin:0 0 12px}
+.eval.MED{background:#EEF2EC;box-shadow:none}
+.eval.MED .est{color:var(--suave)}
+.eval .e2.ref{margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08)}
+.estado.MED{background:#EEF2EC;color:#5E6E64}
+.punto.MED .pimg::after{background:#9AA6A0}
+.toma{margin:0 0 14px}
+.toma.varias{background:rgba(255,255,255,.55);border:1.5px solid #E1EADD;border-radius:22px;padding:12px 12px 4px}
+.tcab{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px}
+.tcab b{font-size:15px;color:var(--bosque)}
+.tquitar{border:none;background:none;color:#B3261E;font:inherit;font-size:13.5px;font-weight:600;padding:6px 4px;cursor:pointer}
+.toma .eval{margin-bottom:10px}
+.btn.otra{margin:0 0 6px;font-size:14.5px}
+.prot{background:rgba(255,255,255,.55);border:1.5px solid #E1EADD;border-radius:22px;padding:12px 12px 6px;margin:0 0 12px}
+.chips.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips.g3 .chip{text-align:center;padding:10px 6px;font-size:13px}
+p.lbl2{font-size:13px;font-weight:600;color:var(--suave);margin:4px 2px 8px}
+p.lbl2 small{font-weight:400}
+.fnueva{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.fnueva .btn{min-height:58px;padding:0 16px}
+.chip.quita span{margin-left:4px;opacity:.85}
+.ntomas{font-size:11.5px;font-weight:600;color:var(--bosque);background:var(--okb);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.estado.PEND{background:#FFF3C4;color:#7A5B00}
+.eval.PEND{background:#FFF8DE}
+.calc{margin-top:10px;font-size:13.5px}
+.calc summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding:6px 0;color:var(--bosque);font-weight:600}
+.calc summary::-webkit-details-marker{display:none}
+.calc summary::after{content:'';width:7px;height:7px;margin-top:-4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.calc[open] summary::after{margin-top:3px;transform:rotate(-135deg)}
+.calc summary:focus-visible{outline:2px solid var(--verde);outline-offset:3px;border-radius:6px}
+.calc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:6px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.calc dt{color:var(--suave);white-space:nowrap}
+.calc dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.calc .nw{white-space:nowrap}
+@media (max-width:399px){.calc dl{grid-template-columns:minmax(0,1fr);gap:0}.calc dt{font-size:12px;margin-top:8px}.calc dt:first-child{margin-top:0}}
+.punto.PEND .pimg::after{background:#E0B400}
 @media (prefers-reduced-motion:reduce){.mbox{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -302,19 +346,25 @@ h2.sec .req{font-size:inherit}
 
 <script>
 'use strict';
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.2';
 const MAX_FOTOS = 4;
 // Agentes de la app. Los monitoreos guardados con la v1.2 son todos de iluminación.
 const AGENTES = {
-  'ILUMINACIÓN': {clave:'ILUMINACIÓN', nombre:'Iluminación', letra:'I', icono:'foco', archivo:'ILUMINACION', desc:'Lux por punto, de 1 a 5 lecturas',
+  'ILUMINACIÓN': {clave:'ILUMINACIÓN', nombre:'Iluminación', letra:'I', icono:'foco', archivo:'ILUMINACION', desc:'Lux por punto, de 1 a 5 lecturas', uni:['punto', 'puntos'],
     equipos:[{k:'luxometro', t:'Luxómetro (marca, modelo, serie)', corto:'Luxómetro', icono:'medidor', ph:'Extech 407026, serie A.047558'}]},
-  'SONOMETRÍA': {clave:'SONOMETRÍA', nombre:'Sonometría', letra:'S', icono:'sonido', archivo:'SONOMETRIA', desc:'Nivel de ruido Leq en dB(A) por punto',
+  'SONOMETRÍA': {clave:'SONOMETRÍA', nombre:'Sonometría', letra:'S', icono:'sonido', archivo:'SONOMETRIA', desc:'Nivel de ruido Leq en dB(A) por punto', uni:['punto', 'puntos'],
     equipos:[{k:'sonometro', t:'Sonómetro (marca, modelo, serie, clase)', corto:'Sonómetro', icono:'sonido', ph:'CRIFFER Octava Plus, serie 20121200, clase 2'},
       {k:'calibrador', t:'Calibrador acústico', corto:'Calibrador', icono:'medidor', ph:'CRIFFER CR-2 Plus, serie 37001458'},
-      {k:'jornada', t:'Jornada evaluada', corto:'Jornada', icono:'hora', ph:'8 h/día, 6 días por semana'}]}
+      {k:'jornada', t:'Jornada evaluada', corto:'Jornada', icono:'hora', ph:'8 h/día, 6 días por semana'}]},
+  'DOSIMETRÍA': {clave:'DOSIMETRÍA', nombre:'Dosimetría', letra:'D', icono:'dosimetro', archivo:'DOSIMETRIA', desc:'Ruido por trabajador durante la jornada', uni:['trabajador', 'trabajadores'],
+    equipos:[{k:'dosimetros', t:'Dosímetros (marca y modelo)', corto:'Dosímetros', icono:'dosimetro', ph:'CRIFFER Sonus 2 Plus'},
+      {k:'calibrador', t:'Calibrador acústico', corto:'Calibrador', icono:'medidor', ph:'CRIFFER CR-2 Plus, serie 37001458'},
+      {k:'jornada', t:'Jornada evaluada', corto:'Jornada', icono:'hora', ph:'8 h/día (turnos de 07:00 a 15:00 y 15:00 a 23:00)'}]}
 };
 const agenteDe = m => AGENTES[m && m.agente] || AGENTES['ILUMINACIÓN'];
 const esSono = m => agenteDe(m).clave === 'SONOMETRÍA';
+const esDosi = m => agenteDe(m).clave === 'DOSIMETRÍA';
+const nUni = (m, n) => `${n} ${agenteDe(m).uni[n === 1 ? 0 : 1]}`;
 // Sonometría: atenuación de la protección auditiva, criterio NIOSH (como el informe de Gloria: orejera NRR 30 da 17,25 dB)
 const PROTECCIONES = [
   {k:'NO UTILIZA', t:'No utiliza', xls:'NO UTILIZA', f:null},
@@ -394,7 +444,10 @@ const ICONOS = {
   grupo:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c2.4.6 4 2.4 4 5.4"/>',
   chev:'<path d="M9 18l6-6-6-6"/>',
   sonido:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
-  orejera:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/>'
+  orejera:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/>',
+  dosimetro:'<circle cx="12" cy="4.8" r="2.3"/><path d="M12 7.1V9"/><rect x="7" y="9" width="10" height="12.5" rx="2.6"/><path d="M10 13.5h4M10 16.8h4"/>',
+  altura:'<path d="M12 3v18M8 6.5L12 3l4 3.5M8 17.5l4 3.5 4-3.5"/><path d="M3 21h4M17 21h4"/>',
+  herramienta:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a2.1 2.1 0 0 0 3 3l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ''}</svg>`;
 // Campo con ícono a la izquierda y la etiqueta dentro de la caja
@@ -419,25 +472,82 @@ function evaluar(lecturas, nivel){
   if(v.length < 5) r.avisos.push(`${v.length} de 5 lecturas registradas.`);
   return r;
 }
-// Sonometría: Leq con protección = Leq − NRR ajustado; se compara con el LMP y el límite de acción (LMP − 3)
+// Sonometría y dosimetría: protección auditiva de un punto {usa, lista:[{tipo, marca, modelo, nrr, estado}]}.
+// Lee también los puntos de versiones anteriores (una sola protección con modelo y NRR).
 const esNum = v => typeof v === 'number' && isFinite(v);
+function protDe(p){
+  if(Array.isArray(p.protectores)) return {usa:p.usaProt === undefined ? p.protectores.length > 0 : !!p.usaProt, lista:p.protectores};
+  if(!p.proteccion) return {usa:null, lista:[]};
+  if(p.proteccion === 'NO UTILIZA') return {usa:false, lista:[]};
+  return {usa:true, lista:[{tipo:p.proteccion, marca:'', modelo:p.modelo || '', nrr:esNum(p.nrr) ? p.nrr : null, estado:''}]};
+}
+// Atenuación, criterio NIOSH: un protector = (NRR − 7) × factor; dos protectores a la vez = la mayor + 5 dB.
+// Si falta un NRR, el resultado con protección queda pendiente.
+function atenuacion(prot){
+  if(!prot || prot.usa == null) return {aten:null, pend:false, det:'Indica si usa protección auditiva.'};
+  if(!prot.usa) return {aten:null, pend:false, det:'Sin protección auditiva.'};
+  const partes = prot.lista.map(x => { const pr = proteccion(x.tipo); return pr && pr.f && esNum(x.nrr) ? {pr, nrr:x.nrr, a:Math.round(Math.max(0, (x.nrr - 7) * pr.f) * 100) / 100} : null; });
+  if(!partes.length || partes.some(x => !x)) return {aten:null, pend:true, det:'Falta el NRR: el resultado con protección queda pendiente.'};
+  const txt = x => `${x.pr.t.toLowerCase()}: (${fmtDb(x.nrr)} − 7) × ${fmtDb(x.pr.f)}`;
+  if(partes.length === 1) return {aten:partes[0].a, pend:false, det:txt(partes[0])};
+  const mayor = Math.max(...partes.map(x => x.a));
+  return {aten:Math.round((mayor + 5) * 100) / 100, pend:false, det:`protección doble: la mayor de ${partes.map(x => fmtDb(x.a)).join(' y ')}, + 5 dB`};
+}
+// Sonometría: Leq con protección = Leq − NRR ajustado; se compara con el LMP y el límite de acción (LMP − 3)
 function evaluarSono(x){
-  const r = {leq:null, nrrAj:null, leqProt:null, lmp:null, la:null, estado:null, avisos:[]};
+  const at = atenuacion(x.prot);
+  const r = {leq:null, aten:at.aten, det:at.det, leqProt:null, lmp:null, la:null, estado:null, estadoSin:null, avisos:[]};
   if(!esNum(x.leq)) return r;
   r.leq = x.leq;
-  const pr = proteccion(x.proteccion);
-  if(pr && pr.f && esNum(x.nrr)) r.nrrAj = Math.round(Math.max(0, (x.nrr - 7) * pr.f) * 100) / 100;
-  r.leqProt = Math.round((r.nrrAj != null ? x.leq - r.nrrAj : x.leq) * 100) / 100;
+  const usa = x.prot && x.prot.usa;
+  if(x.prot && x.prot.usa === false) r.leqProt = x.leq; else if(at.aten != null) r.leqProt = Math.round((x.leq - at.aten) * 100) / 100;
   const lmp = Number(x.lmp) || null;
-  if(lmp){ r.lmp = lmp; r.la = lmp - 3; r.estado = r.leqProt > lmp ? 'NO CUMPLE' : (r.leqProt > r.la ? 'LIMITE' : 'CUMPLE'); }
+  if(lmp){
+    r.lmp = lmp; r.la = lmp - 3;
+    const cal = v => v > lmp ? 'NO CUMPLE' : (v > r.la ? 'LIMITE' : 'CUMPLE');
+    r.estadoSin = cal(x.leq);
+    r.estado = r.leqProt != null ? cal(r.leqProt) : (usa && at.pend ? 'PEND' : null);
+  }
   if(x.leq < 30 || x.leq > 140) r.avisos.push(`El Leq de ${fmtDb(x.leq)} dB(A) está fuera de lo habitual (30 a 140): revisa el valor.`);
   if(esNum(x.lmin) && x.lmin > x.leq) r.avisos.push('El Lmin no puede ser mayor que el Leq.');
   if(esNum(x.lmax) && x.lmax < x.leq) r.avisos.push('El Lmax no puede ser menor que el Leq.');
   if(esNum(x.lpeak) && esNum(x.lmax) && x.lpeak < x.lmax) r.avisos.push('El Lpeak suele ser mayor que el Lmax: revísalo.');
-  if(lmp && r.nrrAj != null && x.leq > lmp && r.leqProt <= lmp) r.avisos.push(`Sin la protección auditiva superaría el LMP (${fmtDb(x.leq)} dB(A) medidos).`);
+  if(lmp && usa && r.leqProt != null && x.leq > lmp && r.leqProt <= lmp) r.avisos.push(`Sin la protección auditiva superaría el LMP (${fmtDb(x.leq)} dB(A) medidos).`);
   return r;
 }
-const txtEstadoSono = e => e === 'CUMPLE' ? 'CUMPLE' : e === 'LIMITE' ? 'LÍMITE DE ACCIÓN' : e === 'NO CUMPLE' ? 'NO CUMPLE' : '';
+// Dosimetría: dosis 8 h = 100 × 2^((Leq − LMP)/3) (tasa de intercambio de 3 dB), como el consolidado de Gloria.
+// Resultado principal con protección auditiva; sin protección queda como referencia.
+const dosis = (nivel, lmp) => 100 * Math.pow(2, (nivel - lmp) / 3);
+function evaluarDosi(x){
+  const at = atenuacion(x.prot);
+  const r = {leq:null, aten:at.aten, det:at.det, nivelProt:null, dosis:null, dosisProt:null, lmp:null, la:null, estado:null, estadoSin:null, tMaxSin:null, avisos:[]};
+  if(!esNum(x.leq)) return r;
+  r.leq = x.leq;
+  const usa = x.prot && x.prot.usa;
+  if(x.prot && x.prot.usa === false) r.nivelProt = x.leq; else if(at.aten != null) r.nivelProt = Math.round((x.leq - at.aten) * 100) / 100;
+  const lmp = Number(x.lmp) || null;
+  if(lmp){
+    r.lmp = lmp; r.la = lmp - 3; r.dosis = dosis(x.leq, lmp);
+    if(r.nivelProt != null){ r.dosisProt = dosis(r.nivelProt, lmp); r.estado = r.nivelProt > lmp ? 'NO CUMPLE' : (r.nivelProt > r.la ? 'LIMITE' : 'CUMPLE'); }
+    else if(usa && at.pend) r.estado = 'PEND';
+    r.estadoSin = x.leq > lmp ? 'NO CUMPLE' : 'CUMPLE';
+    if(x.leq > lmp) r.tMaxSin = 480 / Math.pow(2, (x.leq - lmp) / 3); // minutos sin protección para llegar al 100 %
+  }
+  if(x.leq < 30 || x.leq > 140) r.avisos.push(`El Leq de ${fmtDb(x.leq)} dB(A) está fuera de lo habitual (30 a 140): revisa el valor.`);
+  if(esNum(x.lmax) && x.lmax < x.leq) r.avisos.push('El Lmax no puede ser menor que el Leq.');
+  if(esNum(x.lpeak) && esNum(x.lmax) && x.lpeak < x.lmax) r.avisos.push('El Lpeak suele ser mayor que el Lmax: revísalo.');
+  return r;
+}
+// Tomas de un punto de iluminación o sonometría (los puntos anteriores a la v2.2 tienen una sola)
+const tomasDe = p => Array.isArray(p.tomas) && p.tomas.length ? p.tomas
+  : [{cond:'', fecha:p.fecha, hora:p.hora, lecturas:p.lecturas || [], leq:p.leq, tiempo:p.tiempo, lmin:p.lmin, lmax:p.lmax, lpeak:p.lpeak}];
+const evSonoToma = (p, t) => evaluarSono({leq:t.leq, lmin:t.lmin, lmax:t.lmax, lpeak:t.lpeak, lmp:p.lmp, prot:protDe(p)});
+const evDosi = p => evaluarDosi({leq:p.leq, lmax:p.lmax, lpeak:p.lpeak, lmp:p.lmp, prot:protDe(p)});
+const RANGO_EST = {'NO CUMPLE':4, 'LIMITE':3, 'PEND':2, 'CUMPLE':1};
+const peor = evs => evs.reduce((a, e) => (RANGO_EST[e.estado] || 0) > (RANGO_EST[a.estado] || 0) ? e : a, evs[0]);
+const fmtPct = n => (Math.round(n * 100) / 100).toLocaleString('es-PE', {maximumFractionDigits:2});
+const fmtHM = min => { const t = Math.round(min), h = Math.floor(t / 60), mm = t % 60; return h ? `${h} h${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`; };
+const txtEstadoSono = e => e === 'CUMPLE' ? 'CUMPLE' : e === 'LIMITE' ? 'LÍMITE DE ACCIÓN' : e === 'NO CUMPLE' ? 'NO CUMPLE' : e === 'PEND' ? 'FALTA NRR' : '';
 const txtEstadoSonoXls = e => e === 'CUMPLE' ? 'CUMPLE' : e === 'LIMITE' ? 'CUMPLE (SUPERA EL LÍMITE DE ACCIÓN)' : e === 'NO CUMPLE' ? 'NO CUMPLE' : '';
 const clsEstado = e => e === 'NO CUMPLE' ? 'NO' : (e || '');
 const txtEstado = e => e === 'CUMPLE' ? 'POSIBLE CUMPLE' : e === 'LIMITE' ? 'AL LÍMITE' : e === 'NO CUMPLE' ? 'POSIBLE NO CUMPLE' : '';
@@ -597,19 +707,19 @@ async function vInicio(){
     return `<button class="card mon" data-a="abrirMon" data-id="${m.id}">
       <span class="mico">${ic(ag.icono)}</span>
       <span class="mx"><div class="mcli">${esc(m.cliente)}</div><div class="msede">${esc(m.sede)}</div>
-        <div class="mdat"><span class="tag ag">${esc(ag.nombre)}</span><span class="tag">${mp.length} punto${mp.length===1?'':'s'}</span><span class="tag cod">${esc(codigoDe(m, m.siguiente))}</span>
+        <div class="mdat"><span class="tag ag">${esc(ag.nombre)}</span><span class="tag">${nUni(m, mp.length)}</span><span class="tag cod">${esc(codigoDe(m, m.siguiente))}</span>
         ${mp.length ? (pend ? `<span class="tag warn">${pend} sin exportar</span>` : `<span class="tag ok">Exportado</span>`) : ''}</div></span>
       <span class="chev">${ic('chev')}</span>
     </button>`;
   }).join('');
   return `<section class="wrap">
     ${ms.length ? `<p class="saludo">${nombre ? `Hola, ${esc(nombre)}` : 'Hola'}</p><h1 class="tit">Monitoreos</h1>` : ''}
-    ${bor && ms.some(m => m.id === bor.monId) ? `<div class="aviso"><b>Hay un punto sin guardar</b> (${esc(bor.form.codigo)}). Puede pasar si el celular cerró la app al abrir la cámara.
+    ${bor && ms.some(m => m.id === bor.monId) ? `<div class="aviso"><b>Hay un ${bor.form.ag === 'DOSIMETRÍA' ? 'trabajador' : 'punto'} sin guardar</b> (${esc(bor.form.codigo)}). Puede pasar si el celular cerró la app al abrir la cámara.
       <div class="row"><button class="btn primary sm" data-a="retomar">Continuar</button><button class="btn sm" data-a="descartarBorrador">Descartar</button></div></div>` : ''}
     ${S.instalar ? `<div class="okbox"><b>Instala la app en este equipo</b> para usarla sin señal y proteger los datos.<br><button class="btn primary full" data-a="instalar">Instalar</button></div>` : ''}
     ${ms.length ? `<h2 class="sec">En este equipo <span class="cnt">${ms.length}</span></h2>${tarjetas}`
       : `<div class="bienv"><div class="bico">${ic('foco')}</div><h2>Registro de campo</h2>
-          <p>Anota los puntos de iluminación y sonometría con sus mediciones y fotos, aunque no haya señal. Al terminar, exporta el Excel y las fotos.</p></div>`}
+          <p>Registra iluminación, sonometría y dosimetría con sus mediciones y fotos, aunque no haya señal. Al terminar, exporta el Excel y las fotos.</p></div>`}
     <p style="text-align:center;margin:22px 0 0"><button class="btn link" data-a="verGuia">${ic('foco')} Ver la guía de uso</button></p>
     <p class="foot">${esc(prot)}${prot && est ? '<br>' : ''}${esc(est)}<br>OSG Registro de campo v${APP_VERSION}</p>
   </section>
@@ -806,31 +916,43 @@ async function vMonitoreo(){
   if(!m){ S.view = 'inicio'; S.monId = null; history.replaceState({view:'inicio'}, ''); return vInicio(); }
   const ps = await puntosDe(m.id);
   const pend = ps.filter(p => !m.ultimoExport || p.modificado > m.ultimoExport).length;
-  const lista = [], ag = agenteDe(m), sono = esSono(m);
-  for(const p of [...ps].reverse()){
+  const lista = [], ag = agenteDe(m), sono = esSono(m), dosi = esDosi(m);
+  const enMed = dosi ? ps.filter(p => !esNum(p.leq)) : [];
+  // en dosimetría, los que siguen en medición van primero
+  const orden = dosi ? [...enMed, ...ps.filter(p => esNum(p.leq)).reverse()] : [...ps].reverse();
+  for(const p of orden){
     const f0 = p.fotos && p.fotos[0] ? await get('fotos', p.fotos[0]) : null;
-    const ev = sono ? evaluarSono(p) : evaluar(p.lecturas, p.actividadLux);
-    const medida = sono
-      ? `${ev.leqProt != null ? fmtDb(ev.leqProt) : '–'} <span class="u">/ ${p.lmp} dB(A)</span><span class="estado ${clsEstado(ev.estado)}">${txtEstadoSono(ev.estado)}</span>`
-      : `${ev.prom != null ? fmtLux(ev.prom) : '–'} <span class="u">/ ${p.actividadLux} lux</span><span class="estado ${clsEstado(ev.estado)}">${txtEstado(ev.estado)}</span>`;
+    let ev, medida;
+    const nT = dosi ? 1 : tomasDe(p).length, tTag = nT > 1 ? `<span class="ntomas">${nT} tomas</span>` : '';
+    if(dosi){
+      ev = evDosi(p);
+      if(ev.leq == null){ ev.estado = 'MED'; medida = `<span class="u">Desde las ${esc(p.horaIni)}</span><span class="estado MED">EN MEDICIÓN</span>`; }
+      else medida = `${fmtDb(ev.nivelProt != null ? ev.nivelProt : ev.leq)} <span class="u">/ ${p.lmp} dB(A)${ev.dosisProt != null ? ` · ${fmtPct(ev.dosisProt)} %` : ''}</span><span class="estado ${clsEstado(ev.estado)}">${txtEstadoSono(ev.estado)}</span>`;
+    }else if(sono){
+      ev = peor(tomasDe(p).map(t => evSonoToma(p, t)));
+      medida = `${ev.leqProt != null ? fmtDb(ev.leqProt) : ev.leq != null ? fmtDb(ev.leq) : '–'} <span class="u">/ ${p.lmp} dB(A)</span>${tTag}<span class="estado ${clsEstado(ev.estado)}">${txtEstadoSono(ev.estado)}</span>`;
+    }else{
+      ev = peor(tomasDe(p).map(t => evaluar(t.lecturas, p.actividadLux)));
+      medida = `${ev.prom != null ? fmtLux(ev.prom) : '–'} <span class="u">/ ${p.actividadLux} lux</span>${tTag}<span class="estado ${clsEstado(ev.estado)}">${txtEstado(ev.estado)}</span>`;
+    }
     lista.push(`<button class="card punto ${clsEstado(ev.estado)}" data-a="abrirPunto" data-id="${p.id}">
       <span class="pimg">${f0 ? `<img src="${urlDe(f0.blob)}" alt="">` : '<span class="noimg"></span>'}</span>
       <span class="px">
         <span class="p1"><span class="pc">${esc(p.codigo)}</span><span class="ph">${fmtFecha(p.fecha)} ${esc(p.hora)}</span></span>
         <div class="lx">${medida}</div>
-        <div class="pa">${esc(p.area)}${p.subarea ? ' / ' + esc(p.subarea) : ''}</div>
-        <div class="pd">${esc(sono ? p.punto : p.puesto)}</div></span>
+        <div class="pa">${dosi ? esc(p.trabajador) : esc(p.area) + (p.subarea ? ' / ' + esc(p.subarea) : '')}</div>
+        <div class="pd">${esc(dosi ? `${p.area} / ${p.puesto}` : sono ? p.punto : p.puesto)}</div></span>
     </button>`);
   }
   const eq0 = ag.equipos[0];
   const parcial = pend && m.ultimoExport && pend < ps.length;
   const respaldo = !ps.length ? '' : `<div class="card expo">
       <div class="ehead"><span class="mico ${pend ? 'amb' : ''}">${ic('descarga')}</span><div>
-        <div class="et">${pend ? `${pend} punto${pend===1?'':'s'} sin exportar` : 'Todo exportado'}</div>
+        <div class="et">${pend ? `${nUni(m, pend)} sin exportar` : 'Todo exportado'}</div>
         <div class="es">${pend ? 'Exporta al terminar cada jornada: se guarda un ZIP con el Excel y las fotos en Descargas.' : `Último archivo: ${esc(m.ultimoArchivo || '')}, ${fmtFH(m.ultimoExport)}`}</div></div></div>
       ${pend
         ? (parcial
-          ? `<button class="btn primary full" data-a="exportar" data-solo="1">Exportar solo los ${pend} nuevos o editados</button><button class="btn full" data-a="exportar">Exportar todo (${ps.length} puntos)</button>`
+          ? `<button class="btn primary full" data-a="exportar" data-solo="1">Exportar solo los ${pend} nuevos o editados</button><button class="btn full" data-a="exportar">Exportar todo (${nUni(m, ps.length)})</button>`
           : `<button class="btn primary full" data-a="exportar">${ic('descarga')} Exportar Excel y fotos</button>`)
         : `<button class="btn full" data-a="exportar">Volver a exportar todo</button>`}
     </div>`;
@@ -839,25 +961,97 @@ async function vMonitoreo(){
       <button class="btn sm" data-a="editarMon">${ic('editar')} Editar</button></div>
     <p class="sub">Técnico: ${esc(m.tecnico)}${m[eq0.k] ? `<br>${eq0.corto}: ${esc(m[eq0.k])}` : ''}</p>
     <div class="stats">
-      <div class="stat"><span class="sv">${ps.length}</span><span class="sl">Puntos</span></div>
+      <div class="stat"><span class="sv">${ps.length}</span><span class="sl">${dosi ? 'Trabajadores' : 'Puntos'}</span></div>
       <button class="stat" id="proxBtn" data-a="editarMon"><span class="sv cod" id="proxCod">${esc(codigoDe(m, m.siguiente))}</span><span class="sl">Próximo ${ic('editar')}</span></button>
       <div class="stat ${pend ? 'warn' : (ps.length ? 'ok' : '')}"><span class="sv">${pend}</span><span class="sl">Sin exportar</span></div>
     </div>
     ${respaldo}
-    <h2 class="sec">Puntos registrados${ps.length ? ` <span class="cnt">${ps.length}</span>` : ''}</h2>
-    ${lista.join('') || '<p class="empty">Todavía no hay puntos. Toca «Registrar punto» para empezar.</p>'}
+    ${enMed.length ? `<div class="aviso"><b>${enMed.length === 1 ? '1 trabajador en medición' : `${enMed.length} trabajadores en medición`}.</b> Al retirar el dosímetro, abre al trabajador, toca «Retirar ahora» y escribe el Leq.</div>` : ''}
+    <h2 class="sec">${dosi ? 'Trabajadores registrados' : 'Puntos registrados'}${ps.length ? ` <span class="cnt">${ps.length}</span>` : ''}</h2>
+    ${lista.join('') || (dosi ? '<p class="empty">Todavía no hay trabajadores. Toca «Colocar dosímetro» al ponerle el dosímetro al primero.</p>' : '<p class="empty">Todavía no hay puntos. Toca «Registrar punto» para empezar.</p>')}
     ${ps.length ? `<div class="sep"></div><button class="btn full" data-a="nuevoEnSede">Empezar un nuevo monitoreo en esta sede</button>
       <p class="hint" style="text-align:center;margin-top:10px">Para otras tomas en la misma sede: empieza en ${esc(m.prefijo)}-001 y reemplaza a este monitoreo.</p>` : ''}
   </section>
-  <div class="bar"><button class="btn primary big" data-a="nuevoPunto">${ic('mas')} Registrar punto <span class="bcode">${esc(codigoDe(m, m.siguiente))}</span></button></div>`;
+  <div class="bar"><button class="btn primary big${dosi ? ' largo' : ''}" data-a="nuevoPunto">${ic('mas')} ${dosi ? 'Colocar dosímetro' : 'Registrar punto'} <span class="bcode">${esc(codigoDe(m, m.siguiente))}</span></button></div>`;
 }
 
 // ---------------- vista: formulario de punto ----------------
+// ================= Formulario de punto (los tres agentes) =================
+// Iluminación y sonometría: hasta 3 tomas por punto, cada una con su condición y su resultado.
+// Sonometría y dosimetría: fuentes generadoras de ruido y hasta 2 protectores auditivos (NRR opcional).
 async function vPunto(){
   const m = await get('monitoreos', S.monId);
   const ps = await puntosDe(m.id);
-  return esSono(m) ? vPuntoSono(m, ps) : vPuntoIlum(m, ps);
+  if(!S.form){
+    if(S.puntoId){
+      const p = await get('puntos', S.puntoId);
+      const fotos = [];
+      for(const id of p.fotos || []){ const f = await get('fotos', id); if(f) fotos.push({id, blob:f.blob, nuevo:false}); }
+      S.form = formDesdePunto(m, p, fotos);
+    }else S.form = formNuevo(m, ps);
+  }
+  const otros = ps.filter(p => !S.form || p.id !== S.form.id);
+  S.sug = {
+    fuentes:[...new Set(otros.flatMap(p => p.fuentes || []))],
+    marcas:[...new Set(otros.flatMap(p => protDe(p).lista.map(x => x.marca)).filter(Boolean))],
+    modelos:[...new Set(otros.flatMap(p => protDe(p).lista.map(x => x.modelo)).filter(Boolean))]
+  };
+  return esDosi(m) ? htmlPuntoDosi(m, ps) : esSono(m) ? htmlPuntoSono(m, ps) : htmlPuntoIlum(m, ps);
 }
+const txtNum = v => v == null ? '' : String(v);
+const capi = v => v === 'LED' ? 'LED' : v.charAt(0) + v.slice(1).toLowerCase();
+const tomaVacia = (ilum, cond = '') => ilum ? {cond, fecha:hoyISO(), hora:horaAhora(), lecturas:[null, null, null, null, null]}
+  : {cond, fecha:hoyISO(), hora:horaAhora(), leq:'', tiempo:'', lmin:'', lmax:'', lpeak:''};
+const protVacio = () => ({tipo:null, marca:'', modelo:'', nrr:'', estado:null});
+const protsAForm = lista => lista.map(x => ({tipo:x.tipo || null, marca:x.marca || '', modelo:x.modelo || '', nrr:txtNum(x.nrr), estado:x.estado || null}));
+// Formulario a partir de un punto guardado (también de versiones anteriores)
+function formDesdePunto(m, p, fotos){
+  const base = {nuevo:false, id:p.id, codigo:p.codigo, area:p.area, subarea:p.subarea || '', observaciones:p.observaciones || '', fotos, borradas:[], dirty:false};
+  const ag = agenteDe(m).clave;
+  if(ag === 'ILUMINACIÓN'){
+    const tomas = tomasDe(p).map(t => { const l = [...(t.lecturas || [])]; while(l.length < 5) l.push(null); return {cond:t.cond || '', fecha:t.fecha, hora:t.hora, lecturas:l}; });
+    return {...base, ag, linea:p.linea || '', puesto:p.puesto, ubicacion:p.ubicacion || '', actividadLux:p.actividadLux, tipoMed:p.tipoMed || null,
+      tipoIlum:[...(p.tipoIlum || [])], fuente:[...(p.fuente || [])], sistema:[...(p.sistema || [])], estadoLum:p.estadoLum || null,
+      altura:txtNum(p.altura), nLum:txtNum(p.nLum), tomas};
+  }
+  const pr = protDe(p);
+  const comun = {fuentes:[...(p.fuentes || [])], usaProt:pr.usa, prots:pr.lista.length ? protsAForm(pr.lista) : [protVacio()], lmp:p.lmp, actividad:p.actividad};
+  if(ag === 'SONOMETRÍA'){
+    const tomas = tomasDe(p).map(t => ({cond:t.cond || '', fecha:t.fecha, hora:t.hora, leq:txtNum(t.leq), tiempo:txtNum(t.tiempo), lmin:txtNum(t.lmin), lmax:txtNum(t.lmax), lpeak:txtNum(t.lpeak)}));
+    return {...base, ...comun, ag, punto:p.punto, tomas};
+  }
+  return {...base, ...comun, ag, trabajador:p.trabajador, puesto:p.puesto, fecha:p.fecha, turno:p.turno || '', horaIni:p.horaIni, horaFin:p.horaFin || '',
+    tH:esNum(p.tiempo) ? String(Math.floor(p.tiempo / 60)) : '', tM:esNum(p.tiempo) ? String(p.tiempo % 60) : '', tManual:esNum(p.tiempo),
+    jornada:txtNum(p.jornada), dosimetro:p.dosimetro, leq:txtNum(p.leq), lmax:txtNum(p.lmax), lpeak:txtNum(p.lpeak)};
+}
+// Formulario nuevo: «Guardar y siguiente» repite lo que suele ser igual en el punto siguiente
+function formNuevo(m, ps){
+  const ult = ps[ps.length - 1], ag = agenteDe(m).clave;
+  const base = {ag, nuevo:true, codigo:codigoDe(m, m.siguiente), area:ult ? ult.area : '', subarea:ult ? ult.subarea || '' : '', observaciones:'', fotos:[], borradas:[], dirty:false};
+  if(ag === 'ILUMINACIÓN') return {...base, linea:ult ? ult.linea || '' : '', puesto:'', ubicacion:'', actividadLux:ult ? ult.actividadLux : null,
+    tipoMed:ult ? ult.tipoMed || null : null, tipoIlum:ult ? [...(ult.tipoIlum || [])] : [], fuente:ult ? [...(ult.fuente || [])] : [], sistema:ult ? [...(ult.sistema || [])] : [],
+    estadoLum:null, altura:'', nLum:'', tomas:[tomaVacia(true, ult ? up(tomasDe(ult)[0].cond || '') : '')]};
+  const pr = ult ? protDe(ult) : {usa:null, lista:[]};
+  const comun = {fuentes:[], usaProt:pr.usa, prots:pr.lista.length ? protsAForm(pr.lista) : [protVacio()], lmp:ult ? ult.lmp : null, actividad:''};
+  if(ag === 'SONOMETRÍA'){
+    const t = tomaVacia(false); if(ult) t.tiempo = txtNum(tomasDe(ult)[0].tiempo);
+    return {...base, ...comun, punto:'', tomas:[t]};
+  }
+  return {...base, ...comun, trabajador:'', puesto:'', fecha:hoyISO(), turno:ult ? ult.turno || '' : '', horaIni:horaAhora(), horaFin:'', tH:'', tM:'', tManual:false,
+    jornada:ult ? txtNum(ult.jornada) : '8', dosimetro:'', leq:'', lmax:'', lpeak:''};
+}
+// Borradores guardados por versiones anteriores de la app
+function normalizarForm(f){
+  if(f.ag === 'ILUMINACIÓN' || f.ag === 'SONOMETRÍA' ? Array.isArray(f.tomas) && (f.ag === 'ILUMINACIÓN' || Array.isArray(f.prots)) : (f.ag === 'DOSIMETRÍA' && Array.isArray(f.prots))) return f;
+  const pr = f.proteccion ? protDe({proteccion:f.proteccion, modelo:f.modelo, nrr:num(f.nrr)}) : {usa:null, lista:[]};
+  const prot = {fuentes:f.fuentes || [], usaProt:pr.usa, prots:pr.lista.length ? protsAForm(pr.lista) : [protVacio()]};
+  if(f.ag === 'DOSIMETRÍA') return {...f, ...prot};
+  if(f.leq !== undefined) return {...f, ...prot, ag:'SONOMETRÍA', tomas:[{cond:'', fecha:f.fecha, hora:f.hora, leq:f.leq, tiempo:f.tiempo, lmin:f.lmin, lmax:f.lmax, lpeak:f.lpeak}]};
+  return {...f, ag:'ILUMINACIÓN', tipoMed:null, tipoIlum:[], fuente:[], sistema:[], estadoLum:null, altura:'', nLum:'', tomas:[{cond:'', fecha:f.fecha, hora:f.hora, lecturas:f.lecturas || [null, null, null, null, null]}]};
+}
+const sugDe = (ps, k) => [...new Set(ps.map(p => p[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+const cabPunto = (m, f, icono, uni) => `<div class="cabp"><span class="mico">${ic(icono)}</span><div><div class="k">${f.nuevo ? `Nuevo ${uni}` : `Editando ${uni}`} en ${esc(m.sede)}</div><div class="codigo">${esc(f.codigo)}</div></div></div>
+    <div id="errores"></div>`;
 // Evidencia, observaciones y botones: iguales para todos los agentes
 function pieFormPunto(f, ejemplo){
   return `<h2 class="sec">Evidencia</h2>
@@ -865,38 +1059,104 @@ function pieFormPunto(f, ejemplo){
     <div class="thumbs" id="thumbs"></div>
     ${campo('nota', 'Observaciones de campo', false, `<textarea class="ci" data-f="observaciones" placeholder="${esc(ejemplo)}">${esc(f.observaciones)}</textarea>`, 'area')}
     <p class="hint" id="obsHint"></p>
-    ${!f.nuevo ? `<div class="sep"></div><button class="btn danger full" data-a="borrarPunto">Eliminar este punto</button>` : ''}
+    ${!f.nuevo ? `<div class="sep"></div><button class="btn danger full" data-a="borrarPunto">Eliminar este ${f.ag === 'DOSIMETRÍA' ? 'trabajador' : 'punto'}</button>` : ''}
   </section>
   <div class="bar">${f.nuevo
     ? `<button class="btn" data-a="guardarPunto" data-sig="0">Guardar</button><button class="btn primary" data-a="guardarPunto" data-sig="1">Guardar y siguiente</button>`
     : `<button class="btn" data-a="atras">Cancelar</button><button class="btn primary" data-a="guardarPunto" data-sig="0">Guardar cambios</button>`}</div>`;
 }
-async function vPuntoIlum(m, ps){
-  if(!S.form){
-    if(S.puntoId){
-      const p = await get('puntos', S.puntoId);
-      const fotos = [];
-      for(const id of p.fotos || []){ const f = await get('fotos', id); if(f) fotos.push({id, blob:f.blob, nuevo:false}); }
-      const l = [...p.lecturas]; while(l.length < 5) l.push(null);
-      S.form = {nuevo:false, id:p.id, codigo:p.codigo, area:p.area, subarea:p.subarea, linea:p.linea, puesto:p.puesto, ubicacion:p.ubicacion,
-        actividadLux:p.actividadLux, fecha:p.fecha, hora:p.hora, lecturas:l, observaciones:p.observaciones || '', fotos, borradas:[], dirty:false};
-    }else{
-      const ult = ps[ps.length - 1];
-      S.form = {nuevo:true, codigo:codigoDe(m, m.siguiente), area:ult ? ult.area : '', subarea:ult ? ult.subarea : '', linea:ult ? ult.linea : '', puesto:'', ubicacion:'',
-        actividadLux:ult ? ult.actividadLux : null, fecha:hoyISO(), hora:horaAhora(), lecturas:[null,null,null,null,null], observaciones:'', fotos:[], borradas:[], dirty:false};
-    }
-  }
-  const f = S.form;
-  const sug = k => [...new Set(ps.map(p => p[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+// ---------- tomas ----------
+const COND_ILUM = ['LUZ ENCENDIDA', 'LUZ APAGADA', 'DÍA', 'NOCHE'];
+const MAX_TOMAS = 3;
+function htmlTomas(f){
+  const ilum = f.ag === 'ILUMINACIÓN';
+  return f.tomas.map((t, i) => htmlToma(f, t, i)).join('')
+    + (f.tomas.length < MAX_TOMAS ? `<button type="button" class="btn full otra" data-a="agregarToma">${ic('mas')} Agregar otra toma en este punto</button>
+      <p class="hint">Hasta ${MAX_TOMAS} tomas del mismo punto, ${ilum ? 'por ejemplo con la luz encendida y apagada, o de día y de noche' : 'cada una con su hora y su Leq; anota en observaciones qué cambió entre una y otra'}.</p>` : '');
+}
+function htmlToma(f, t, i){
+  const ilum = f.ag === 'ILUMINACIÓN', varias = f.tomas.length > 1;
+  const dec = (k, et, req) => `<div${k === 'leq' ? ' class="pri"' : ''}><label for="t${i}_${k}">${et}${req ? ' <i class="req">*</i>' : ''}</label><input id="t${i}_${k}" data-t="${i}" data-tf="${k}" inputmode="decimal" value="${esc(t[k])}" autocomplete="off"></div>`;
+  return `<div class="toma${varias ? ' varias' : ''}">
+    ${varias ? `<div class="tcab"><b>Toma ${i + 1}</b>${i ? `<button type="button" class="tquitar" data-a="quitarToma" data-i="${i}">Quitar</button>` : ''}</div>` : ''}
+    ${ilum ? `${campo('nota', 'Condición de la toma', true, `<input class="ci up" data-t="${i}" data-tf="cond" value="${esc(t.cond)}" placeholder="LUZ ENCENDIDA" autocomplete="off">`)}
+    <div class="chips g2">${COND_ILUM.map(c => `<button type="button" class="chip ${up(t.cond) === c ? 'on' : ''}" data-a="cond" data-i="${i}" data-v="${esc(c)}">${esc(capi(c))}</button>`).join('')}</div>` : ''}
+    <div class="grid2">
+      ${campo('fecha', 'Fecha', true, `<input class="ci" type="date" data-t="${i}" data-tf="fecha" value="${esc(t.fecha)}">`)}
+      ${campo('hora', 'Hora', true, `<input class="ci" type="time" data-t="${i}" data-tf="hora" value="${esc(t.hora)}">`)}
+    </div>
+    ${ilum ? `<div class="lect">${[0, 1, 2, 3, 4].map(j => `<div><label for="l${i}_${j}">L${j + 1}</label><input id="l${i}_${j}" data-t="${i}" data-l="${j}" inputmode="decimal" enterkeyhint="next" value="${t.lecturas[j] ?? ''}" autocomplete="off" aria-label="Lectura ${j + 1} en lux"></div>`).join('')}</div>`
+      : `<div class="lect l2">${dec('leq', 'Leq medido dB(A)', true)}${dec('tiempo', 'Tiempo (min)')}</div>
+    <div class="lect l3 sec">${dec('lmin', 'Lmin')}${dec('lmax', 'Lmax')}${dec('lpeak', 'Lpeak')}</div>`}
+    <div class="eval" id="eval${i}"></div>
+  </div>`;
+}
+function repintarTomas(){ const box = $('#tomas'); if(box){ box.innerHTML = htmlTomas(S.form); actualizarEval(); } }
+// ---------- protección auditiva y LMP (sonometría y dosimetría) ----------
+const TIPOS_PROT = PROTECCIONES.filter(p => p.f);
+const ESTADO_PROT = ['BUENO', 'SUCIO', 'DETERIORADO'];
+function htmlProteccion(f){
+  return `<div class="chips g2"><button type="button" class="chip ${f.usaProt === false ? 'on' : ''}" data-a="usaProt" data-v="no">No utiliza</button><button type="button" class="chip ${f.usaProt ? 'on' : ''}" data-a="usaProt" data-v="si">Sí utiliza</button></div>
+    ${f.usaProt ? f.prots.map((x, i) => `<div class="prot">
+      <div class="tcab"><b>${f.prots.length > 1 ? `Protector ${i + 1}` : 'Protector'}</b>${i ? `<button type="button" class="tquitar" data-a="quitarProt" data-i="${i}">Quitar</button>` : ''}</div>
+      <div class="chips g3">${TIPOS_PROT.map(p => `<button type="button" class="chip ${x.tipo === p.k ? 'on' : ''}" data-a="tipoProt" data-i="${i}" data-v="${esc(p.k)}">${esc(p.t)}</button>`).join('')}</div>
+      <div class="grid2">
+        ${campo('orejera', 'Marca', false, `<input class="ci up" data-p="${i}" data-pf="marca" list="dlMar" value="${esc(x.marca)}" placeholder="3M" autocomplete="off">`)}
+        ${campo('orejera', 'Modelo', false, `<input class="ci up" data-p="${i}" data-pf="modelo" list="dlMod" value="${esc(x.modelo)}" placeholder="OPTIME 105" autocomplete="off">`)}
+      </div>
+      ${campo('numero', 'NRR (dB)', false, `<input class="ci" data-p="${i}" data-pf="nrr" inputmode="decimal" value="${esc(x.nrr)}" placeholder="Si no lo tienes, déjalo vacío" autocomplete="off">`)}
+      <p class="lbl2">Estado del protector <i class="req">*</i></p>
+      <div class="chips">${ESTADO_PROT.map(e => `<button type="button" class="chip ${x.estado === e ? 'on' : ''}" data-a="estadoProt" data-i="${i}" data-v="${e}">${capi(e)}</button>`).join('')}</div>
+    </div>`).join('') + (f.prots.length < 2 ? `<button type="button" class="btn full otra" data-a="agregarProt">${ic('mas')} Usa otro protector a la vez</button>` : '') : ''}
+    <datalist id="dlMar">${S.sug.marcas.map(v => `<option value="${esc(v)}">`).join('')}</datalist><datalist id="dlMod">${S.sug.modelos.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+}
+function repintarProt(){ const box = $('#protBox'); if(box){ box.innerHTML = htmlProteccion(S.form); actualizarEval(); } }
+const bloqueProt = f => `<h2 class="sec">Protección auditiva <i class="req">*</i></h2><div id="protBox">${htmlProteccion(f)}</div>`;
+const bloqueLmp = f => `<h2 class="sec">LMP (R.M. 375-2008-TR) <i class="req">*</i></h2>
+    <div class="ops">${LMPS.map(l => `<button type="button" class="op ${Number(f.lmp) === l.db ? 'on' : ''}" data-a="lmp" data-v="${l.db}"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></button>`).join('')}</div>`;
+const protForm = f => ({usa:f.usaProt, lista:f.usaProt ? f.prots.map(x => ({tipo:x.tipo, marca:up(x.marca), modelo:up(x.modelo), nrr:num(x.nrr), estado:x.estado})) : []});
+// ---------- fuentes generadoras de ruido ----------
+function htmlFuentes(f){
+  const libres = S.sug.fuentes.filter(x => !f.fuentes.includes(x));
+  return `${f.fuentes.length ? `<div class="chips">${f.fuentes.map((x, i) => `<button type="button" class="chip on quita" data-a="quitarFuente" data-i="${i}" aria-label="Quitar ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
+    <div class="fnueva">${campo('sonido', 'Agregar fuente', false, `<input class="ci up" id="inFuente" list="dlFue" placeholder="COMPRESOR" autocomplete="off" enterkeyhint="done">`)}<button type="button" class="btn" data-a="agregarFuente">Agregar</button></div>
+    ${libres.length ? `<p class="lbl2">Ya usadas en esta sede</p><div class="chips">${libres.map(x => `<button type="button" class="chip" data-a="sumarFuente" data-v="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : ''}
+    <datalist id="dlFue">${libres.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+}
+function repintarFuentes(){ const box = $('#fuenteBox'); if(box) box.innerHTML = htmlFuentes(S.form); }
+const bloqueFuentes = f => `<h2 class="sec">Fuentes generadoras de ruido</h2><div id="fuenteBox">${htmlFuentes(f)}</div>`;
+function sumarFuente(v){
+  const f = S.form, x = up(v); if(!f || !x) return false;
+  if(!f.fuentes.includes(x)) f.fuentes.push(x);
+  f.dirty = true; guardarBorrador(); repintarFuentes(); return true;
+}
+// ---------- iluminación ----------
+const TIPO_MED = ['AMBIENTE', 'PUESTO'];
+const TIPO_ILUM = ['NATURAL', 'ARTIFICIAL'];
+const FUENTE_ILUM = ['INCANDESCENTE', 'DESCARGA', 'LED'];
+const SISTEMA_ILUM = ['LOCALIZADO', 'GENERAL'];
+const ESTADO_LUM = ['BUENO', 'SUCIO', 'DETERIORADO', 'OBSOLETO'];
+function bloqueIlum(f){
+  const chips = (k, vals, multi) => `<div class="chips">${vals.map(v => `<button type="button" class="chip ${(multi ? f[k].includes(v) : f[k] === v) ? 'on' : ''}" data-a="${multi ? 'opcM' : 'opc'}" data-k="${k}" data-v="${v}">${capi(v)}</button>`).join('')}</div>`;
+  return `<h2 class="sec">Iluminación del lugar</h2>
+    <p class="lbl2">Tipo de medición <i class="req">*</i></p>${chips('tipoMed', TIPO_MED)}
+    <p class="lbl2">Tipo de iluminación <i class="req">*</i> <small>puedes marcar las dos</small></p>${chips('tipoIlum', TIPO_ILUM, true)}
+    <div id="artif" ${f.tipoIlum.includes('ARTIFICIAL') ? '' : 'hidden'}>
+      <p class="lbl2">Fuente de iluminación <i class="req">*</i></p>${chips('fuente', FUENTE_ILUM, true)}
+      <p class="lbl2">Sistema de iluminación <i class="req">*</i></p>${chips('sistema', SISTEMA_ILUM, true)}
+      <div class="grid2">
+        ${campo('altura', 'Altura de luminaria (m)', false, `<input class="ci" data-f="altura" inputmode="decimal" value="${esc(f.altura)}" autocomplete="off">`)}
+        ${campo('numero', 'N.° de luminarias', false, `<input class="ci" data-f="nLum" inputmode="numeric" value="${esc(f.nLum)}" autocomplete="off">`)}
+      </div>
+      <p class="lbl2">Estado de las luminarias <i class="req">*</i></p>${chips('estadoLum', ESTADO_LUM)}
+    </div>`;
+}
+function htmlPuntoIlum(m, ps){
+  const f = S.form, sug = k => sugDe(ps, k);
   const opts = ACTIVIDADES.map(a => `<option value="${a.lux}" ${Number(f.actividadLux) === a.lux ? 'selected' : ''}>${a.lux} lux: ${esc(a.corto)}</option>`).join('');
   const act = actividad(f.actividadLux);
   return `<section class="wrap">
-    <div class="cabp"><span class="mico">${ic('sol')}</span><div><div class="k">${f.nuevo ? 'Nuevo punto' : 'Editando punto'} en ${esc(m.sede)}</div><div class="codigo">${esc(f.codigo)}</div></div></div>
-    <div id="errores"></div>
-    <div class="grid2">
-      ${campo('fecha', 'Fecha', true, `<input class="ci" type="date" data-f="fecha" value="${esc(f.fecha)}">`)}
-      ${campo('hora', 'Hora', true, `<input class="ci" type="time" data-f="hora" value="${esc(f.hora)}">`)}
-    </div>
+    ${cabPunto(m, f, 'sol', 'punto')}
     <h2 class="sec">Lugar</h2>
     ${campo('area', 'Área', true, `<input class="ci up" data-f="area" list="dlArea" value="${esc(f.area)}" autocomplete="off"><datalist id="dlArea">${sug('area')}</datalist>`)}
     ${campo('subarea', 'Subárea', false, `<input class="ci up" data-f="subarea" list="dlSub" value="${esc(f.subarea)}" autocomplete="off"><datalist id="dlSub">${sug('subarea')}</datalist>`)}
@@ -904,99 +1164,166 @@ async function vPuntoIlum(m, ps){
     ${campo('puesto', 'Puesto de trabajo', true, `<input class="ci up" data-f="puesto" list="dlPue" value="${esc(f.puesto)}" autocomplete="off"><datalist id="dlPue">${sug('puesto')}</datalist>`)}
     ${campo('ubic', 'Ubicación del punto', false, `<input class="ci up" data-f="ubicacion" value="${esc(f.ubicacion)}" autocomplete="off">`)}
     <div class="chips">${UBICACIONES.map(u => `<button type="button" class="chip ${up(f.ubicacion) === u ? 'on' : ''}" data-a="ubic" data-v="${esc(u)}">${esc(u)}</button>`).join('')}</div>
+    ${bloqueIlum(f)}
     <h2 class="sec">Medición</h2>
     ${campo('ojo', 'Tipo de actividad (R.M. 375-2008-TR)', true, `<select class="ci" data-f="actividadLux"><option value="">Elige la tarea visual…</option>${opts}</select>`)}
     <p class="hint" id="actDesc">${act ? esc(act.tarea) : ''}</p>
-    <div class="lect">${[0,1,2,3,4].map(i => `<div><label for="l${i}">L${i+1}</label><input id="l${i}" data-l="${i}" inputmode="decimal" enterkeyhint="next" value="${f.lecturas[i] ?? ''}" autocomplete="off" aria-label="Lectura ${i+1} en lux"></div>`).join('')}</div>
-    <div id="eval"></div>
+    <div id="tomas">${htmlTomas(f)}</div>
     ${pieFormPunto(f, 'Ej.: luminaria apagada, sombra del equipo, luz natural…')}`;
 }
-// ---------- sonometría ----------
-const NUM_SONO = {leq:'El Leq medido', nrr:'El NRR', lmin:'El Lmin', lmax:'El Lmax', lpeak:'El Lpeak', tiempo:'El tiempo de medición'};
-const datosSonoForm = f => ({leq:num(f.leq), nrr:num(f.nrr), lmin:num(f.lmin), lmax:num(f.lmax), lpeak:num(f.lpeak), tiempo:num(f.tiempo), proteccion:f.proteccion, lmp:f.lmp});
-const txtNum = v => v == null ? '' : String(v);
-async function vPuntoSono(m, ps){
-  if(!S.form){
-    if(S.puntoId){
-      const p = await get('puntos', S.puntoId);
-      const fotos = [];
-      for(const id of p.fotos || []){ const f = await get('fotos', id); if(f) fotos.push({id, blob:f.blob, nuevo:false}); }
-      S.form = {nuevo:false, id:p.id, codigo:p.codigo, area:p.area, subarea:p.subarea, punto:p.punto, actividad:p.actividad, fecha:p.fecha, hora:p.hora,
-        tiempo:txtNum(p.tiempo), leq:txtNum(p.leq), lmin:txtNum(p.lmin), lmax:txtNum(p.lmax), lpeak:txtNum(p.lpeak), proteccion:p.proteccion, modelo:p.modelo || '',
-        nrr:txtNum(p.nrr), lmp:p.lmp, observaciones:p.observaciones || '', fotos, borradas:[], dirty:false};
-      return htmlPuntoSono(m, ps);
-    }
-    const ult = ps[ps.length - 1];
-    S.form = {nuevo:true, codigo:codigoDe(m, m.siguiente), area:ult ? ult.area : '', subarea:ult ? ult.subarea : '', punto:'', actividad:'',
-      fecha:hoyISO(), hora:horaAhora(), tiempo:ult ? txtNum(ult.tiempo) : '', leq:'', lmin:'', lmax:'', lpeak:'',
-      proteccion:ult ? ult.proteccion : null, modelo:ult ? ult.modelo || '' : '', nrr:ult ? txtNum(ult.nrr) : '', lmp:ult ? ult.lmp : null,
-      observaciones:'', fotos:[], borradas:[], dirty:false};
-  }
-  return htmlPuntoSono(m, ps);
-}
 function htmlPuntoSono(m, ps){
-  const f = S.form;
-  const sug = k => [...new Set(ps.map(p => p[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
-  const pr = proteccion(f.proteccion);
-  const dec = (k, etiqueta) => `<div><label for="s_${k}">${etiqueta}</label><input id="s_${k}" data-f="${k}" inputmode="decimal" value="${esc(f[k])}" autocomplete="off"></div>`;
+  const f = S.form, sug = k => sugDe(ps, k);
   return `<section class="wrap">
-    <div class="cabp"><span class="mico">${ic('sonido')}</span><div><div class="k">${f.nuevo ? 'Nuevo punto' : 'Editando punto'} en ${esc(m.sede)}</div><div class="codigo">${esc(f.codigo)}</div></div></div>
-    <div id="errores"></div>
-    <div class="grid2">
-      ${campo('fecha', 'Fecha', true, `<input class="ci" type="date" data-f="fecha" value="${esc(f.fecha)}">`)}
-      ${campo('hora', 'Hora', true, `<input class="ci" type="time" data-f="hora" value="${esc(f.hora)}">`)}
-    </div>
+    ${cabPunto(m, f, 'sonido', 'punto')}
     <h2 class="sec">Lugar</h2>
     ${campo('area', 'Área', true, `<input class="ci up" data-f="area" list="dlArea" value="${esc(f.area)}" autocomplete="off"><datalist id="dlArea">${sug('area')}</datalist>`)}
     ${campo('subarea', 'Subárea', false, `<input class="ci up" data-f="subarea" list="dlSub" value="${esc(f.subarea)}" autocomplete="off"><datalist id="dlSub">${sug('subarea')}</datalist>`)}
     ${campo('ubic', 'Punto de medición', true, `<input class="ci up" data-f="punto" list="dlPun" value="${esc(f.punto)}" autocomplete="off"><datalist id="dlPun">${sug('punto')}</datalist>`)}
     ${campo('puesto', 'Actividad', true, `<input class="ci up" data-f="actividad" list="dlAct" value="${esc(f.actividad)}" autocomplete="off"><datalist id="dlAct">${sug('actividad')}</datalist>`)}
+    ${bloqueFuentes(f)}
+    ${bloqueProt(f)}
+    ${bloqueLmp(f)}
     <h2 class="sec">Medición</h2>
-    <div class="lect l2"><div class="pri"><label for="s_leq">Leq medido dB(A) <i class="req">*</i></label><input id="s_leq" data-f="leq" inputmode="decimal" value="${esc(f.leq)}" autocomplete="off"></div>${dec('tiempo', 'Tiempo (min)')}</div>
-    <div class="lect l3 sec">${dec('lmin', 'Lmin')}${dec('lmax', 'Lmax')}${dec('lpeak', 'Lpeak')}</div>
-    <p class="hint lhint">Lmin, Lmax y Lpeak son opcionales.</p>
-    <h2 class="sec">Protección auditiva <i class="req">*</i></h2>
-    <div class="chips g2">${PROTECCIONES.map(p => `<button type="button" class="chip ${f.proteccion === p.k ? 'on' : ''}" data-a="prot" data-v="${esc(p.k)}">${esc(p.t)}</button>`).join('')}</div>
-    <div id="protDatos" ${pr && pr.f ? '' : 'hidden'}><div class="grid2 ancho1">
-      ${campo('orejera', 'Modelo', false, `<input class="ci up" data-f="modelo" list="dlMod" value="${esc(f.modelo)}" placeholder="3M PELTOR H10A" autocomplete="off"><datalist id="dlMod">${sug('modelo')}</datalist>`)}
-      ${campo('numero', 'NRR (dB)', true, `<input class="ci" data-f="nrr" inputmode="decimal" value="${esc(f.nrr)}" autocomplete="off">`)}
-    </div></div>
-    <h2 class="sec">LMP (R.M. 375-2008-TR) <i class="req">*</i></h2>
-    <div class="ops">${LMPS.map(l => `<button type="button" class="op ${Number(f.lmp) === l.db ? 'on' : ''}" data-a="lmp" data-v="${l.db}"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></button>`).join('')}</div>
-    <div id="eval"></div>
+    <div id="tomas">${htmlTomas(f)}</div>
     ${pieFormPunto(f, 'Ej.: máquina detenida, compresor cercano, ruido de fondo…')}`;
 }
+function htmlPuntoDosi(m, ps){
+  const f = S.form, sug = k => sugDe(ps, k);
+  const dec = (k, etiqueta) => `<div><label for="s_${k}">${etiqueta}</label><input id="s_${k}" data-f="${k}" inputmode="decimal" value="${esc(f[k])}" autocomplete="off"></div>`;
+  return `<section class="wrap">
+    ${cabPunto(m, f, 'dosimetro', 'trabajador')}
+    ${campo('puesto', 'Trabajador (nombre completo)', true, `<input class="ci up" data-f="trabajador" value="${esc(f.trabajador)}" autocomplete="off">`)}
+    <h2 class="sec">Lugar y puesto</h2>
+    ${campo('area', 'Área', true, `<input class="ci up" data-f="area" list="dlArea" value="${esc(f.area)}" autocomplete="off"><datalist id="dlArea">${sug('area')}</datalist>`)}
+    ${campo('subarea', 'Subárea', false, `<input class="ci up" data-f="subarea" list="dlSub" value="${esc(f.subarea)}" autocomplete="off"><datalist id="dlSub">${sug('subarea')}</datalist>`)}
+    ${campo('empresa', 'Puesto de trabajo', true, `<input class="ci up" data-f="puesto" list="dlPue" value="${esc(f.puesto)}" autocomplete="off"><datalist id="dlPue">${sug('puesto')}</datalist>`)}
+    ${campo('herramienta', 'Actividad', true, `<input class="ci up" data-f="actividad" list="dlAct" value="${esc(f.actividad)}" autocomplete="off"><datalist id="dlAct">${sug('actividad')}</datalist>`)}
+    ${bloqueFuentes(f)}
+    <h2 class="sec">Colocación del dosímetro</h2>
+    <div class="grid2">
+      ${campo('fecha', 'Fecha', true, `<input class="ci" type="date" data-f="fecha" value="${esc(f.fecha)}">`)}
+      ${campo('hora', 'Colocado a las', true, `<input class="ci" type="time" data-f="horaIni" value="${esc(f.horaIni)}">`)}
+    </div>
+    <div class="grid2 ancho1">
+      ${campo('hora', 'Turno', false, `<input class="ci" data-f="turno" list="dlTur" value="${esc(f.turno)}" placeholder="07:00 - 15:00" autocomplete="off"><datalist id="dlTur">${sug('turno')}</datalist>`)}
+      ${campo('numero', 'Jornada (h)', true, `<input class="ci" data-f="jornada" inputmode="decimal" value="${esc(f.jornada)}" autocomplete="off">`)}
+    </div>
+    ${campo('dosimetro', 'Dosímetro (N.° de serie)', true, `<input class="ci up" data-f="dosimetro" list="dlDos" value="${esc(f.dosimetro)}" autocomplete="off"><datalist id="dlDos">${sug('dosimetro')}</datalist>`)}
+    ${bloqueProt(f)}
+    ${bloqueLmp(f)}
+    <h2 class="sec">Resultado al retirar el dosímetro</h2>
+    ${f.horaFin ? '' : `<button type="button" class="btn full retirar" data-a="retirarAhora">${ic('hora')} Retirar ahora</button>`}
+    <div class="grid2 ret">
+      ${campo('hora', 'Retirado a las', false, `<input class="ci" type="time" data-f="horaFin" value="${esc(f.horaFin)}">`)}
+      <div class="campo tmed"><label class="cc"><span class="clbl">Tiempo medido</span><span class="hm"><input class="ci" data-f="tH" inputmode="numeric" value="${esc(f.tH)}" aria-label="Horas de medición" autocomplete="off"><i>h</i><input class="ci" data-f="tM" inputmode="numeric" value="${esc(f.tM)}" aria-label="Minutos de medición" autocomplete="off"><i>min</i></span></label></div>
+    </div>
+    <div class="lect l3b"><div class="pri"><label for="s_leq">Leq medido dB(A)</label><input id="s_leq" data-f="leq" inputmode="decimal" value="${esc(f.leq)}" autocomplete="off"></div>${dec('lmax', 'Lmax')}${dec('lpeak', 'Lpeak')}</div>
+    <p class="hint lhint">El Leq se anota al retirar el dosímetro; mientras tanto el trabajador queda «En medición». Lmax y Lpeak son opcionales.</p>
+    <div id="eval"></div>
+    ${pieFormPunto(f, 'Ej.: usó la orejera toda la jornada, trabajó cerca del compresor…')}`;
+}
+// ---------- evaluación en pantalla ----------
+const PISTA = 'Anota la posible causa: luego sirve para el fundamento del resultado y las recomendaciones.';
+const PISTA_RUIDO = 'Anota las fuentes de ruido y lo que observas: luego sirve para el fundamento del resultado y las recomendaciones.';
 function actualizarEval(){
-  const f = S.form, box = $('#eval'); if(!f || !box) return;
-  if(f.leq !== undefined) return actualizarEvalSono();
-  const r = evaluar(f.lecturas.map(x => (typeof x === 'number' ? x : null)), Number(f.actividadLux) || null);
-  const malas = f.lecturas.some(x => Number.isNaN(x));
-  if(!r.n && !malas){ box.className = 'eval'; box.innerHTML = '<div class="e2">Ingresa de 1 a 5 lecturas. El promedio y la evaluación preliminar aparecen aquí.</div>'; $('#obsHint').textContent = ''; return; }
+  const f = S.form; if(!f) return;
+  if(f.ag === 'DOSIMETRÍA') return actualizarEvalDosi();
+  const estados = f.tomas.map((t, i) => f.ag === 'SONOMETRÍA' ? evalTomaSono(f, t, i) : evalTomaIlum(f, t, i));
+  const h = $('#obsHint');
+  if(h) h.textContent = estados.some(e => e === 'NO CUMPLE' || e === 'LIMITE') ? (f.ag === 'SONOMETRÍA' ? PISTA_RUIDO : PISTA) : '';
+}
+function evalTomaIlum(f, t, i){
+  const box = $('#eval' + i); if(!box) return null;
+  const r = evaluar(t.lecturas.map(x => (typeof x === 'number' ? x : null)), Number(f.actividadLux) || null);
+  const malas = t.lecturas.some(x => Number.isNaN(x));
+  if(!r.n && !malas){ box.className = 'eval'; box.innerHTML = '<div class="e2">Ingresa de 1 a 5 lecturas. El promedio y la evaluación preliminar aparecen aquí.</div>'; return null; }
   box.className = 'eval ' + clsEstado(r.estado);
   box.innerHTML = `<div class="e1"><span><span class="prom">${r.prom != null ? fmtLux(r.prom) : '–'}<small>lux</small></span><div class="e2" style="margin-top:4px">Promedio de ${r.n} lectura${r.n === 1 ? '' : 's'}</div></span>
       <span class="est">${r.estado ? txtEstado(r.estado) : 'Elige el tipo de actividad'}</span></div>
     ${f.actividadLux ? `<div class="e2">Mínimo exigido: ${f.actividadLux} lux. Evaluación preliminar, sin la corrección del luxómetro.${r.estado === 'LIMITE' ? ' Está hasta 10 % por debajo: el resultado final depende de la corrección.' : ''}</div>` : ''}
     ${(r.avisos.length || malas) ? `<ul>${malas ? '<li>Hay una lectura que no es un número.</li>' : ''}${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
-  $('#obsHint').textContent = (r.estado === 'NO CUMPLE' || r.estado === 'LIMITE') ? 'Anota la posible causa: luego sirve para el fundamento del resultado y las recomendaciones.' : '';
+  return r.estado;
 }
-function actualizarEvalSono(){
-  const f = S.form, box = $('#eval'); if(!f || !box) return;
-  const x = datosSonoForm(f), r = evaluarSono(x);
-  const malos = Object.keys(NUM_SONO).filter(k => Number.isNaN(x[k])).map(k => `${NUM_SONO[k]} no es un número.`);
+const NUM_TOMA = {leq:'el Leq medido', tiempo:'el tiempo de medición', lmin:'el Lmin', lmax:'el Lmax', lpeak:'el Lpeak'};
+const datosToma = t => ({leq:num(t.leq), tiempo:num(t.tiempo), lmin:num(t.lmin), lmax:num(t.lmax), lpeak:num(t.lpeak)});
+const malosProt = f => f.usaProt ? f.prots.map((x, i) => Number.isNaN(num(x.nrr)) ? `El NRR del protector${f.prots.length > 1 ? ' ' + (i + 1) : ''} no es un número.` : null).filter(Boolean) : [];
+// Cálculo paso a paso de la protección auditiva: desplegable «Ver cómo se calculó», con nombres cortos
+// (Protector 1 y 2 son los mismos del formulario). Queda abierto mientras se escribe si el usuario lo abrió.
+const calcAbiertos = new Set();
+document.addEventListener('toggle', e => { const d = e.target; if(d && d.classList && d.classList.contains('calc')) d.open ? calcAbiertos.add(d.dataset.calc) : calcAbiertos.delete(d.dataset.calc); }, true);
+function htmlCalculo(id, prot, r, nivel, dosisProt){
+  if(!prot || !prot.usa || r.leq == null) return '';
+  const filas = [], varios = prot.lista.length > 1, ajustes = [];
+  prot.lista.forEach((x, i) => {
+    const et = varios ? `Protector ${i + 1}` : 'Protector', pr = proteccion(x.tipo);
+    if(!pr || !pr.f){ filas.push([et, 'falta el tipo']); return; }
+    if(!esNum(x.nrr)){ filas.push([et, 'falta el NRR']); return; }
+    const bruto = (x.nrr - 7) * pr.f, a = Math.round(Math.max(0, bruto) * 100) / 100;
+    ajustes.push(a);
+    filas.push([et, `(${fmtDb(x.nrr)} − 7) × ${fmtDb(pr.f)} ${bruto < 0 ? '< 0 → 0' : '= ' + fmtDb(a)} dB`]);
+  });
+  if(r.aten != null){
+    if(varios && ajustes.length) filas.push(['Doble', `${fmtDb(Math.max(...ajustes))} + 5 = ${fmtDb(r.aten)} dB`]);
+    if(nivel != null) filas.push(['Con protección', `${fmtDb(r.leq)} − ${fmtDb(r.aten)} = ${fmtDb(nivel)} dB(A)`]);
+    if(dosisProt != null) filas.push(['Dosis', `100 × 2^((${fmtDb(nivel)} − ${r.lmp}) ÷ 3) = ${fmtPct(dosisProt)} %`]);
+  }
+  if(r.lmp) filas.push(['Límites', `acción ${r.la}, LMP ${r.lmp}`]);
+  // el número no se separa de su unidad y, si no entra en una línea, se corta antes del «=»
+  const val = v => { v = v.replace(/ (dB|%)/g, '\u00a0$1'); const k = v.lastIndexOf(' = '); if(k < 0) return esc(v);
+    const a = v.slice(0, k), b = v.slice(k + 1); return `${a.length <= 20 ? `<span class="nw">${esc(a)}</span>` : esc(a)} <span class="nw">${esc(b)}</span>`; };
+  return `<details class="calc" data-calc="${id}"${calcAbiertos.has(id) ? ' open' : ''}><summary>Ver cómo se calculó</summary><dl>${filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${val(v)}</dd>`).join('')}</dl></details>`;
+}
+function evalTomaSono(f, t, i){
+  const box = $('#eval' + i); if(!box) return null;
+  const x = datosToma(t), r = evaluarSono({...x, lmp:f.lmp, prot:protForm(f)});
+  const malos = [...Object.keys(NUM_TOMA).filter(k => Number.isNaN(x[k])).map(k => `${NUM_TOMA[k].charAt(0).toUpperCase() + NUM_TOMA[k].slice(1)} no es un número.`), ...malosProt(f)];
   if(r.leq == null){
     box.className = 'eval'; box.innerHTML = `<div class="e2">Ingresa el Leq medido. Aquí aparecen el nivel con protección y la evaluación preliminar.</div>${malos.length ? `<ul>${malos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+    return null;
+  }
+  const pend = r.estado === 'PEND', conProt = r.aten != null, prot = protForm(f), usa = !!(prot && prot.usa);
+  box.className = 'eval ' + clsEstado(r.estado);
+  box.innerHTML = `<div class="e1"><span><span class="prom">${fmtDb(pend || r.leqProt == null ? r.leq : r.leqProt)}<small>dB(A)</small></span><div class="e2" style="margin-top:4px">${conProt ? 'Leq con protección' : 'Leq medido'}</div></span>
+      <span class="est">${r.estado ? txtEstadoSono(r.estado) : r.lmp ? 'Indica la protección' : 'Elige el LMP'}</span></div>
+    ${usa ? '' : `<div class="e2">${esc(r.det)}${r.lmp ? ` LMP ${r.lmp} dB(A), límite de acción ${r.la} dB(A).` : ''}</div>`}
+    ${r.estado === 'LIMITE' ? '<div class="e2">Cumple, pero supera el límite de acción.</div>' : ''}
+    ${pend && r.estadoSin ? `<div class="e2 ref"><b>Sin protección (referencia):</b> ${fmtDb(r.leq)} dB(A), ${txtEstadoSono(r.estadoSin)}.</div>` : ''}
+    ${usa ? htmlCalculo(box.id, prot, r, r.leqProt, null) : ''}
+    ${(r.avisos.length || malos.length) ? `<ul>${[...malos, ...r.avisos].map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+  return r.estado;
+}
+// Dosimetría
+const NUM_DOSI = {leq:'El Leq medido', lmax:'El Lmax', lpeak:'El Lpeak', jornada:'La jornada', tH:'Las horas de medición', tM:'Los minutos de medición'};
+const datosDosiForm = f => ({leq:num(f.leq), lmax:num(f.lmax), lpeak:num(f.lpeak), jornada:num(f.jornada), tH:num(f.tH), tM:num(f.tM), lmp:f.lmp, prot:protForm(f)});
+const minutosEntre = (a, b) => { if(!a || !b) return null; const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number); let d = (h2 * 60 + m2) - (h1 * 60 + m1); if(d <= 0) d += 1440; return d; };
+const tiempoForm = f => { const h = num(f.tH), m = num(f.tM); if(h == null && m == null) return null; if(Number.isNaN(h) || Number.isNaN(m)) return NaN; return (h || 0) * 60 + (m || 0); };
+function actualizarEvalDosi(){
+  const f = S.form, box = $('#eval'); if(!f || !box) return;
+  const x = datosDosiForm(f), r = evaluarDosi(x);
+  const malos = [...Object.keys(NUM_DOSI).filter(k => Number.isNaN(x[k])).map(k => `${NUM_DOSI[k]} no es un número.`), ...malosProt(f)];
+  if(r.leq == null){
+    box.className = 'eval MED';
+    box.innerHTML = `<div class="e1"><span class="est">EN MEDICIÓN</span></div><div class="e2">Al retirar el dosímetro, toca «Retirar ahora» y escribe el Leq: aquí aparecen la dosis y el resultado con y sin protección auditiva.${r.aten != null ? ` Atenuación de la protección: ${fmtDb(r.aten)} dB.` : ''}</div>${malos.length ? `<ul>${malos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
     $('#obsHint').textContent = ''; return;
   }
-  const pr = proteccion(f.proteccion);
-  const detalle = r.nrrAj != null
-    ? `Medido ${fmtDb(r.leq)} − NRR ajustado ${fmtDb(r.nrrAj)} (${pr.t.toLowerCase()}: (${fmtDb(x.nrr)} − 7) × ${fmtDb(pr.f)}).`
-    : pr && pr.f ? 'Falta el NRR para descontar la protección auditiva.' : pr ? 'Sin protección auditiva.' : 'Elige la protección auditiva.';
+  const pend = r.estado === 'PEND', conProt = r.aten != null, usa = !!(x.prot && x.prot.usa);
   box.className = 'eval ' + clsEstado(r.estado);
-  box.innerHTML = `<div class="e1"><span><span class="prom">${fmtDb(r.leqProt)}<small>dB(A)</small></span><div class="e2" style="margin-top:4px">${r.nrrAj != null ? 'Leq con protección' : 'Leq medido'}</div></span>
-      <span class="est">${r.estado ? txtEstadoSono(r.estado) : 'Elige el LMP'}</span></div>
-    <div class="e2">${esc(detalle)}${r.lmp ? ` LMP ${r.lmp} dB(A), límite de acción ${r.la} dB(A).` : ''}${r.estado === 'LIMITE' ? ' Cumple, pero supera el límite de acción.' : ''}</div>
+  box.innerHTML = `<div class="e1"><span><span class="prom">${fmtDb(r.nivelProt != null ? r.nivelProt : r.leq)}<small>dB(A)</small></span><div class="e2" style="margin-top:4px">${conProt ? 'Nivel con protección' : 'Leq medido'}${r.lmp && r.nivelProt != null ? ` · dosis ${fmtPct(r.dosisProt)} %` : ''}</div></span>
+      <span class="est">${r.estado ? txtEstadoSono(r.estado) : r.lmp ? 'Indica la protección' : 'Elige el LMP'}</span></div>
+    ${usa ? '' : `<div class="e2">${esc(r.det)}${r.lmp ? ` LMP ${r.lmp} dB(A), límite de acción ${r.la} dB(A) (dosis 50 %).` : ''}</div>`}
+    ${r.estado === 'LIMITE' ? '<div class="e2">Cumple, pero supera el límite de acción.</div>' : ''}
+    ${r.lmp && (conProt || pend) ? `<div class="e2 ref"><b>Sin protección (referencia):</b> ${fmtDb(r.leq)} dB(A), dosis ${fmtPct(r.dosis)} %, ${r.estadoSin}.${r.tMaxSin != null ? ` Sin protección no debería superar ${fmtHM(r.tMaxSin)} por jornada.` : ''}</div>` : ''}
+    ${!conProt && !pend && r.tMaxSin != null ? `<div class="e2">A ese nivel, la exposición no debería superar ${fmtHM(r.tMaxSin)} por jornada.</div>` : ''}
+    ${usa ? htmlCalculo(box.id, x.prot, r, r.nivelProt, r.dosisProt) : ''}
     ${(r.avisos.length || malos.length) ? `<ul>${[...malos, ...r.avisos].map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
-  $('#obsHint').textContent = (r.estado === 'NO CUMPLE' || r.estado === 'LIMITE') ? 'Anota la fuente de ruido y lo que observas: luego sirve para el fundamento del resultado y las recomendaciones.' : '';
+  $('#obsHint').textContent = (r.estado === 'NO CUMPLE' || r.estado === 'LIMITE' || r.estadoSin === 'NO CUMPLE') ? 'Anota las fuentes de ruido y si usó la protección toda la jornada: luego sirve para el fundamento del resultado y las recomendaciones.' : '';
+}
+// Tiempo de medición: se calcula con la hora de colocación y la de retiro, salvo que se haya escrito a mano
+function autoTiempo(){
+  const f = S.form; if(!f || f.tManual) return;
+  const d = minutosEntre(f.horaIni, f.horaFin); if(d == null) return;
+  f.tH = String(Math.floor(d / 60)); f.tM = String(d % 60);
+  const h = $('[data-f="tH"]'), mi = $('[data-f="tM"]'); if(h) h.value = f.tH; if(mi) mi.value = f.tM;
 }
 function pintarFotos(){
   const box = $('#thumbs'); if(!box || !S.form) return;
@@ -1004,12 +1331,27 @@ function pintarFotos(){
 }
 function onInputPunto(el){
   const f = S.form; if(!f) return;
-  if(el.dataset.l !== undefined){ f.lecturas[Number(el.dataset.l)] = num(el.value); actualizarEval(); }
-  else{
-    const k = el.dataset.f; f[k] = el.value;
+  const d = el.dataset;
+  if(d.t !== undefined){
+    const t = f.tomas[Number(d.t)]; if(!t) return;
+    if(d.l !== undefined) t.lecturas[Number(d.l)] = num(el.value);
+    else{
+      t[d.tf] = el.value;
+      if(d.tf === 'cond') $$(`[data-a="cond"][data-i="${d.t}"]`).forEach(c => c.classList.toggle('on', c.dataset.v === up(el.value)));
+    }
+    actualizarEval();
+  }else if(d.p !== undefined){
+    const x = f.prots[Number(d.p)]; if(!x) return;
+    x[d.pf] = el.value; if(d.pf === 'nrr') actualizarEval();
+  }else{
+    const k = d.f; f[k] = el.value;
     if(k === 'actividadLux'){ const a = actividad(el.value); $('#actDesc').textContent = a ? a.tarea : ''; actualizarEval(); }
-    if(k === 'ubicacion') $$('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === up(el.value)));
-    if(f.leq !== undefined && k in NUM_SONO) actualizarEval();
+    if(k === 'ubicacion') $$('[data-a="ubic"]').forEach(c => c.classList.toggle('on', c.dataset.v === up(el.value)));
+    if(f.ag === 'DOSIMETRÍA'){
+      if(k === 'tH' || k === 'tM') f.tManual = true;
+      if(k === 'horaIni' || k === 'horaFin') autoTiempo();
+      actualizarEval();
+    }
   }
   f.dirty = true; guardarBorrador();
 }
@@ -1044,69 +1386,130 @@ async function quitarFoto(i){
   if(foto.nuevo) await escribir([{st:'fotos', del:foto.id}]); else f.borradas.push(foto.id);
   f.fotos.splice(i, 1); f.dirty = true; guardarBorrador(); pintarFotos();
 }
-function erroresSono(f){
-  const err = [], x = datosSonoForm(f), pr = proteccion(f.proteccion);
-  if(!f.fecha) err.push('Falta la fecha.');
-  if(!f.hora) err.push('Falta la hora.');
-  if(!up(f.area)) err.push('Falta el área.');
-  if(!up(f.punto)) err.push('Falta el punto de medición.');
-  if(!up(f.actividad)) err.push('Falta la actividad.');
-  if(x.leq == null) err.push('Falta el Leq medido.');
-  Object.keys(NUM_SONO).forEach(k => { if(Number.isNaN(x[k])) err.push(`${NUM_SONO[k]} no es un número.`); else if(esNum(x[k]) && x[k] < 0) err.push(`${NUM_SONO[k]} no puede ser negativo.`); });
-  if(esNum(x.leq) && (x.leq < 1 || x.leq > 200)) err.push('Revisa el Leq medido: debe estar entre 1 y 200 dB(A).');
-  if(!pr) err.push('Elige la protección auditiva (o «No utiliza»).');
-  else if(pr.f && x.nrr == null) err.push('Falta el NRR de la protección auditiva.');
-  else if(pr.f && esNum(x.nrr) && x.nrr > 50) err.push('Revisa el NRR: suele estar entre 0 y 40 dB.');
+// ---------- validación y datos a guardar ----------
+const nTxt = (i, varias) => varias ? `Toma ${i + 1}: ` : '';
+function erroresTomas(f){
+  const err = [], varias = f.tomas.length > 1, ilum = f.ag === 'ILUMINACIÓN';
+  f.tomas.forEach((t, i) => {
+    const p = nTxt(i, varias);
+    if(ilum && !up(t.cond)) err.push(`${p}falta la condición de la toma.`);
+    if(!t.fecha) err.push(`${p}falta la fecha.`);
+    if(!t.hora) err.push(`${p}falta la hora.`);
+    if(ilum){
+      const lect = t.lecturas.filter(x => x !== null && x !== undefined);
+      if(lect.some(x => Number.isNaN(x))) err.push(`${p}hay una lectura que no es un número.`);
+      else if(lect.some(x => x < 0)) err.push(`${p}las lecturas no pueden ser negativas.`);
+      if(!lect.length) err.push(`${p}registra al menos una lectura.`);
+    }else{
+      const x = datosToma(t);
+      if(x.leq == null) err.push(`${p}falta el Leq medido.`);
+      Object.keys(NUM_TOMA).forEach(k => { if(Number.isNaN(x[k])) err.push(`${p}${NUM_TOMA[k]} no es un número.`); else if(esNum(x[k]) && x[k] < 0) err.push(`${p}${NUM_TOMA[k]} no puede ser negativo.`); });
+      if(esNum(x.leq) && (x.leq < 1 || x.leq > 200)) err.push(`${p}revisa el Leq medido: debe estar entre 1 y 200 dB(A).`);
+    }
+  });
+  return err.map(e => e.charAt(0).toUpperCase() + e.slice(1));
+}
+function erroresProt(f){
+  const err = [];
+  if(f.usaProt == null) err.push('Indica si usa protección auditiva.');
+  else if(f.usaProt) f.prots.forEach((x, i) => {
+    const n = f.prots.length > 1 ? ` ${i + 1}` : '';
+    if(!x.tipo) err.push(`Elige el tipo del protector${n}.`);
+    if(!x.estado) err.push(`Elige el estado del protector${n}.`);
+    const nrr = num(x.nrr);
+    if(Number.isNaN(nrr)) err.push(`El NRR del protector${n} no es un número.`);
+    else if(esNum(nrr) && (nrr < 0 || nrr > 50)) err.push(`Revisa el NRR del protector${n}: suele estar entre 0 y 40 dB.`);
+  });
   if(!LMPS.some(l => l.db === Number(f.lmp))) err.push('Elige el LMP.');
+  return err;
+}
+function erroresIlum(f){
+  const err = [], art = f.tipoIlum.includes('ARTIFICIAL');
+  if(!up(f.area)) err.push('Falta el área.');
+  if(!up(f.puesto)) err.push('Falta el puesto de trabajo.');
+  if(!f.tipoMed) err.push('Elige el tipo de medición (ambiente o puesto).');
+  if(!f.tipoIlum.length) err.push('Elige el tipo de iluminación (natural, artificial o las dos).');
+  if(art){
+    if(!f.fuente.length) err.push('Elige la fuente de iluminación.');
+    if(!f.sistema.length) err.push('Elige el sistema de iluminación.');
+    if(!f.estadoLum) err.push('Elige el estado de las luminarias.');
+    const al = num(f.altura), nl = num(f.nLum);
+    if(Number.isNaN(al) || (esNum(al) && al < 0)) err.push('Revisa la altura de la luminaria.');
+    if(Number.isNaN(nl) || (esNum(nl) && (nl < 0 || !Number.isInteger(nl)))) err.push('Revisa el N.° de luminarias: debe ser un número entero.');
+  }
+  if(!actividad(f.actividadLux)) err.push('Elige el tipo de actividad.');
+  err.push(...erroresTomas(f));
   if(!f.fotos.length) err.push('La foto del punto es obligatoria.');
   return err;
 }
-function datosPuntoSono(f){
-  const x = datosSonoForm(f), pr = proteccion(f.proteccion);
-  return {area:up(f.area), subarea:up(f.subarea), punto:up(f.punto), actividad:up(f.actividad), fecha:f.fecha, hora:f.hora,
-    tiempo:x.tiempo, leq:x.leq, lmin:x.lmin, lmax:x.lmax, lpeak:x.lpeak, proteccion:pr.k, modelo:pr.f ? up(f.modelo) : '', nrr:pr.f ? x.nrr : null,
-    lmp:Number(f.lmp), observaciones:(f.observaciones || '').trim(), lecturas:[]};
+function erroresSono(f){
+  const err = [];
+  if(!up(f.area)) err.push('Falta el área.');
+  if(!up(f.punto)) err.push('Falta el punto de medición.');
+  if(!up(f.actividad)) err.push('Falta la actividad.');
+  err.push(...erroresProt(f), ...erroresTomas(f));
+  if(!f.fotos.length) err.push('La foto del punto es obligatoria.');
+  return err;
 }
-async function guardarPunto(siguiente){
-  if(S.guardando) return;
-  if(S.form && S.form.leq !== undefined) return guardarPuntoSono(siguiente);
-  const f = S.form; const err = [];
-  const lect = f.lecturas.filter(x => x !== null && x !== undefined);
-  if(!f.fecha) err.push('Falta la fecha.');
-  if(!f.hora) err.push('Falta la hora.');
+function erroresDosi(f){
+  const err = [], x = datosDosiForm(f), t = tiempoForm(f);
+  if(!up(f.trabajador)) err.push('Falta el nombre del trabajador.');
   if(!up(f.area)) err.push('Falta el área.');
   if(!up(f.puesto)) err.push('Falta el puesto de trabajo.');
-  if(!actividad(f.actividadLux)) err.push('Elige el tipo de actividad.');
-  if(lect.some(x => Number.isNaN(x))) err.push('Hay una lectura que no es un número.');
-  else if(lect.some(x => x < 0)) err.push('Las lecturas no pueden ser negativas.');
-  if(!lect.length) err.push('Registra al menos una lectura.');
-  if(!f.fotos.length) err.push('La foto del punto es obligatoria.');
-  if(err.length){ mostrarErrores(err); return; }
-  S.guardando = true; $$('.bar .btn').forEach(b => b.disabled = true);
-  try{
-    const m = await get('monitoreos', S.monId);
-    let p; const ops = [];
-    if(f.nuevo){
-      const n = m.siguiente; m.siguiente = n + 1;
-      p = {id:uid(), monitoreoId:m.id, n, codigo:codigoDe(m, n), creado:Date.now()};
-      ops.push({st:'monitoreos', put:m});
-    }else p = await get('puntos', f.id);
-    const a = actividad(f.actividadLux);
-    Object.assign(p, {area:up(f.area), subarea:up(f.subarea), linea:up(f.linea), puesto:up(f.puesto), ubicacion:up(f.ubicacion),
-      fecha:f.fecha, hora:f.hora, lecturas:lect, actividadLux:a.lux, actividad:a.tarea, observaciones:(f.observaciones || '').trim(),
-      fotos:f.fotos.map(x => x.id), modificado:Date.now()});
-    ops.push({st:'puntos', put:p});
-    f.fotos.filter(x => x.nuevo).forEach(x => ops.push({st:'fotos', put:{id:x.id, puntoId:p.id, blob:x.blob, creado:Date.now()}}));
-    f.borradas.forEach(id => ops.push({st:'fotos', del:id}));
-    await escribir(ops);
-    borrarBorrador(); S.form = null;
-    toast(`${p.codigo} guardado`);
-    if(siguiente) go('punto', {puntoId:null}, 'replace'); else atras();
-  }catch(e){ console.error(e); toast('No se pudo guardar: ' + e.message, 5000); }
-  finally{ S.guardando = false; $$('.bar .btn').forEach(b => b.disabled = false); }
+  if(!up(f.actividad)) err.push('Falta la actividad.');
+  if(!f.fecha) err.push('Falta la fecha.');
+  if(!f.horaIni) err.push('Falta la hora de colocación.');
+  if(!up(f.dosimetro)) err.push('Falta el N.° de serie del dosímetro.');
+  Object.keys(NUM_DOSI).forEach(k => { if(Number.isNaN(x[k])) err.push(`${NUM_DOSI[k]} no es un número.`); else if(esNum(x[k]) && x[k] < 0) err.push(`${NUM_DOSI[k]} no puede ser negativo.`); });
+  if(x.jornada == null) err.push('Falta la jornada (h).'); else if(esNum(x.jornada) && (x.jornada <= 0 || x.jornada > 24)) err.push('Revisa la jornada: debe estar entre 1 y 24 horas.');
+  if(esNum(x.tM) && x.tM > 59) err.push('Los minutos de medición deben ser de 0 a 59.');
+  if(esNum(x.leq)){
+    if(x.leq < 1 || x.leq > 200) err.push('Revisa el Leq medido: debe estar entre 1 y 200 dB(A).');
+    if(!esNum(t) || t <= 0) err.push('Falta el tiempo de medición (o la hora de retiro).');
+  }
+  err.push(...erroresProt(f));
+  if(!f.fotos.length) err.push('La foto del trabajador con el dosímetro es obligatoria.');
+  return err;
 }
-async function guardarPuntoSono(siguiente){
-  const f = S.form, err = erroresSono(f);
+// Protección: se guarda la lista nueva y, para que una versión anterior pueda leer el punto, también el formato viejo
+function datosProt(f){
+  const pr = protForm(f), p1 = pr.lista[0];
+  const legacy = pr.usa && p1 ? {proteccion:p1.tipo, modelo:[p1.marca, p1.modelo].filter(Boolean).join(' '), nrr:esNum(p1.nrr) ? p1.nrr : null} : {proteccion:'NO UTILIZA', modelo:'', nrr:null};
+  return {usaProt:!!pr.usa, protectores:pr.lista.map(x => ({...x, nrr:esNum(x.nrr) ? x.nrr : null})), ...legacy, fuentes:[...f.fuentes], lmp:Number(f.lmp)};
+}
+function datosPuntoIlum(f){
+  const a = actividad(f.actividadLux), art = f.tipoIlum.includes('ARTIFICIAL');
+  const tomas = f.tomas.map(t => ({cond:up(t.cond), fecha:t.fecha, hora:t.hora, lecturas:t.lecturas.filter(x => x !== null && x !== undefined)}));
+  return {area:up(f.area), subarea:up(f.subarea), linea:up(f.linea), puesto:up(f.puesto), ubicacion:up(f.ubicacion), actividadLux:a.lux, actividad:a.tarea,
+    tipoMed:f.tipoMed, tipoIlum:TIPO_ILUM.filter(v => f.tipoIlum.includes(v)), fuente:art ? FUENTE_ILUM.filter(v => f.fuente.includes(v)) : [],
+    sistema:art ? SISTEMA_ILUM.filter(v => f.sistema.includes(v)) : [], estadoLum:art ? f.estadoLum : '', altura:art && esNum(num(f.altura)) ? num(f.altura) : null,
+    nLum:art && esNum(num(f.nLum)) ? num(f.nLum) : null, tomas, fecha:tomas[0].fecha, hora:tomas[0].hora, lecturas:tomas[0].lecturas,
+    observaciones:(f.observaciones || '').trim()};
+}
+function datosPuntoSono(f){
+  const tomas = f.tomas.map(t => { const x = datosToma(t); return {cond:'', fecha:t.fecha, hora:t.hora, leq:x.leq, tiempo:x.tiempo, lmin:x.lmin, lmax:x.lmax, lpeak:x.lpeak}; });
+  const t0 = tomas[0];
+  return {area:up(f.area), subarea:up(f.subarea), punto:up(f.punto), actividad:up(f.actividad), ...datosProt(f), tomas,
+    fecha:t0.fecha, hora:t0.hora, leq:t0.leq, tiempo:t0.tiempo, lmin:t0.lmin, lmax:t0.lmax, lpeak:t0.lpeak,
+    observaciones:(f.observaciones || '').trim(), lecturas:[]};
+}
+function datosPuntoDosi(f){
+  const x = datosDosiForm(f), t = tiempoForm(f);
+  return {trabajador:up(f.trabajador), area:up(f.area), subarea:up(f.subarea), puesto:up(f.puesto), actividad:up(f.actividad), fecha:f.fecha, hora:f.horaIni,
+    turno:(f.turno || '').trim(), horaIni:f.horaIni, horaFin:f.horaFin || '', tiempo:esNum(t) && t > 0 ? t : null, jornada:x.jornada, dosimetro:up(f.dosimetro),
+    leq:x.leq, lmax:x.lmax, lpeak:x.lpeak, ...datosProt(f), observaciones:(f.observaciones || '').trim(), lecturas:[]};
+}
+async function guardarPunto(siguiente){
+  if(S.guardando || !S.form) return;
+  const f = S.form;
+  // una fuente escrita y no agregada no se pierde
+  const inF = $('#inFuente'); if(inF && up(inF.value)){ sumarFuente(inF.value); }
+  if(f.ag === 'DOSIMETRÍA') return guardarPuntoMed(siguiente, erroresDosi, datosPuntoDosi);
+  if(f.ag === 'SONOMETRÍA') return guardarPuntoMed(siguiente, erroresSono, datosPuntoSono);
+  return guardarPuntoMed(siguiente, erroresIlum, datosPuntoIlum);
+}
+async function guardarPuntoMed(siguiente, erroresFn, datosFn){
+  const f = S.form, err = erroresFn(f);
   if(err.length){ mostrarErrores(err); return; }
   S.guardando = true; $$('.bar .btn').forEach(b => b.disabled = true);
   try{
@@ -1117,13 +1520,13 @@ async function guardarPuntoSono(siguiente){
       p = {id:uid(), monitoreoId:m.id, n, codigo:codigoDe(m, n), creado:Date.now()};
       ops.push({st:'monitoreos', put:m});
     }else p = await get('puntos', f.id);
-    Object.assign(p, datosPuntoSono(f), {fotos:f.fotos.map(x => x.id), modificado:Date.now()});
+    Object.assign(p, datosFn(f), {fotos:f.fotos.map(x => x.id), modificado:Date.now()});
     ops.push({st:'puntos', put:p});
     f.fotos.filter(x => x.nuevo).forEach(x => ops.push({st:'fotos', put:{id:x.id, puntoId:p.id, blob:x.blob, creado:Date.now()}}));
     f.borradas.forEach(id => ops.push({st:'fotos', del:id}));
     await escribir(ops);
     borrarBorrador(); S.form = null;
-    toast(`${p.codigo} guardado`);
+    toast(f.ag === 'DOSIMETRÍA' && !esNum(p.leq) ? `${p.codigo} guardado: en medición` : `${p.codigo} guardado`);
     if(siguiente) go('punto', {puntoId:null}, 'replace'); else atras();
   }catch(e){ console.error(e); toast('No se pudo guardar: ' + e.message, 5000); }
   finally{ S.guardando = false; $$('.bar .btn').forEach(b => b.disabled = false); }
@@ -1209,35 +1612,139 @@ const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
+// ---------- Excel: una fila por toma; columnas en orden lógico: identificación, lugar, medición, protección y resultado ----------
+const celdaNum = (ref, v, s = 5) => esNum(v) ? cN(ref, v, s) : cS(ref, '-', s);
+const celdaVacia = (ref, s = 5) => `<c r="${ref}" s="${s}"/>`;
+const listaTxt = a => (a || []).join(' - ');
+const fotoCelda = (ref, fs) => fs.length ? cF(ref, `HYPERLINK("FOTOS/${fs[0]}","${fs.join(', ')}")`, fs.join(', '), 7, true) : cS(ref, '', 2);
+const hojaXml = (cols, filas, ult, n, pane = '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>') => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${filas.join('')}</sheetData>
+<autoFilter ref="A1:${ult}${n}"/></worksheet>`;
+const colsXml = C => C.map((c, i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('');
+const cabXml = C => `<row r="1" ht="48" customHeight="1">${C.map((c, i) => cS(colL(i) + '1', c[0], 1)).join('')}</row>`;
+const nFilas = ps => ps.reduce((a, p) => a + tomasDe(p).length, 0);
+// Iluminación (30 columnas, A–AD)
 const COLUMNAS = [
-  ['N°',6],['Código del punto',13],['Sede',13],['Área',22],['Subárea',22],['Línea',22],['Puesto de trabajo',26],['Ubicación del punto',19],
+  ['N°',6],['Código del punto',13],['Toma',7],['Condición de la toma',17],['Sede',13],['Área',22],['Subárea',22],['Línea',22],['Puesto de trabajo',26],['Ubicación del punto',19],
+  ['Tipo de medición',12],['Tipo de iluminación',16],['Fuente de iluminación',18],['Sistema de iluminación',18],['Altura de la luminaria (m)',11],['N.° de luminarias',10],['Estado de las luminarias',14],
   ['Fecha',12],['Hora',8],['Lectura 1',9],['Lectura 2',9],['Lectura 3',9],['Lectura 4',9],['Lectura 5',9],
   ['Promedio medido (lux)',11],['Tipo de actividad (R.M. 375-2008-TR)',52],['Nivel mínimo (lux)',10],['Resultado preliminar (sin corrección)',17],
   ['Observaciones de campo',42],['Fotos',24]
 ];
 function hojaRegistro(m, ps, fotosDe){
-  const ult = colL(COLUMNAS.length - 1);
-  const cols = COLUMNAS.map((c, i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('');
-  const filas = [`<row r="1" ht="48" customHeight="1">${COLUMNAS.map((c, i) => cS(colL(i) + '1', c[0], 1)).join('')}</row>`];
+  const filas = [cabXml(COLUMNAS)]; let r = 1;
+  ps.forEach(p => {
+    const tomas = tomasDe(p), fs = fotosDe[p.id] || [], art = (p.tipoIlum || []).includes('ARTIFICIAL');
+    tomas.forEach((t, i) => {
+      r++; const c = [], ev = evaluar(t.lecturas, p.actividadLux);
+      c.push(cN('A'+r, r - 1, 5), cS('B'+r, p.codigo, 5), cN('C'+r, i + 1, 5), cS('D'+r, t.cond || '-', 5),
+        cS('E'+r, m.sede, 2), cS('F'+r, p.area, 2), cS('G'+r, p.subarea || '-', 2), cS('H'+r, p.linea || '-', 2), cS('I'+r, p.puesto, 2), cS('J'+r, p.ubicacion || '-', 2));
+      c.push(cS('K'+r, p.tipoMed || '-', 5), cS('L'+r, listaTxt(p.tipoIlum) || '-', 5), cS('M'+r, art ? listaTxt(p.fuente) || '-' : '-', 5),
+        cS('N'+r, art ? listaTxt(p.sistema) || '-' : '-', 5), celdaNum('O'+r, art ? p.altura : null), celdaNum('P'+r, art ? p.nLum : null), cS('Q'+r, art ? p.estadoLum || '-' : '-', 5));
+      c.push(cN('R'+r, serialFecha(t.fecha), 3), cN('S'+r, serialHora(t.hora), 4));
+      for(let j = 0; j < 5; j++){ const ref = colL(19 + j) + r; c.push(t.lecturas[j] != null ? cN(ref, t.lecturas[j], 5) : celdaVacia(ref)); }
+      c.push(cF('Y'+r, `IF(COUNT(T${r}:X${r})=0,"",AVERAGE(T${r}:X${r}))`, ev.prom != null ? Math.round(ev.prom * 1000) / 1000 : null, 6));
+      c.push(cS('Z'+r, p.actividad, 2), cN('AA'+r, p.actividadLux, 5), cS('AB'+r, txtEstado(ev.estado), 5), cS('AC'+r, p.observaciones || '', 2), fotoCelda('AD'+r, fs));
+      filas.push(`<row r="${r}">${c.join('')}</row>`);
+    });
+  });
+  return hojaXml(colsXml(COLUMNAS), filas, colL(COLUMNAS.length - 1), r);
+}
+// Protección para el Excel: un bloque de tres columnas por protector (protector, NRR y estado)
+const nombreProt = x => [(proteccion(x.tipo) || {}).xls, x.marca, x.modelo].filter(Boolean).join(' ');
+const factorDe = x => (proteccion(x && x.tipo) || {}).f || 0;
+// «-» = no aplica (no hay ese protector); NRR vacío = falta: el resultado se calcula solo al escribirlo
+function celdasProt(p, cols, r){
+  const pr = protDe(p), out = [];
+  [0, 1].forEach(i => {
+    const [cp, cn, ce] = cols.slice(i * 3, i * 3 + 3), x = pr.usa ? pr.lista[i] : null;
+    if(!x) out.push(cS(cp + r, !pr.usa && i === 0 ? 'NO UTILIZA' : '-', !pr.usa && i === 0 ? 2 : 5), cS(cn + r, '-', 5), cS(ce + r, '-', 5));
+    else out.push(cS(cp + r, nombreProt(x) || '-', 2), esNum(x.nrr) ? cN(cn + r, x.nrr, 5) : celdaVacia(cn + r), cS(ce + r, x.estado || '-', 5));
+  });
+  return out;
+}
+// nrr1 y nrr2: celdas con el NRR del protector 1 y del 2
+function formulaAten(p, nrr1, nrr2){
+  const pr = protDe(p); if(!pr.usa || !pr.lista.length) return null;
+  const f1 = factorDe(pr.lista[0]);
+  if(pr.lista.length === 1) return `IF(ISNUMBER(${nrr1}),MAX(0,(${nrr1}-7)*${f1}),"")`;
+  const f2 = factorDe(pr.lista[1]);
+  return `IF(AND(ISNUMBER(${nrr1}),ISNUMBER(${nrr2})),MAX(MAX(0,(${nrr1}-7)*${f1}),MAX(0,(${nrr2}-7)*${f2}))+5,"")`;
+}
+const resultadoXls = (nivel, lmp, la) => `IF(ISNUMBER(${nivel}),IF(${nivel}>${lmp},"NO CUMPLE",IF(${nivel}>${la},"CUMPLE (SUPERA EL LÍMITE DE ACCIÓN)","CUMPLE")),"")`;
+// Sonometría (30 columnas, A–AD)
+const COLUMNAS_SONO = [
+  ['N°',6],['Código del punto',13],['Toma',7],['Sede',13],['Área',22],['Subárea',22],['Punto de medición',28],['Actividad',30],['Fuentes generadoras de ruido',30],
+  ['Fecha',12],['Hora',8],['Tiempo de medición (min)',10],['Leq medido dB(A)',10],['Lmin dB(A)',9],['Lmax dB(A)',9],['Lpeak (dB)',9],
+  ['Protector auditivo 1',26],['NRR protector 1 (dB)',9],['Estado del protector 1',12],['Protector auditivo 2',26],['NRR protector 2 (dB)',9],['Estado del protector 2',12],
+  ['NRR ajustado (dB)',10],['Leq con protección dB(A)',11],['LMP dB(A) (R.M. 375-2008-TR)',11],['Límite de acción dB(A)',10],['Leq con protección − LMP (dB)',12],['Resultado preliminar',20],
+  ['Observaciones de campo',42],['Fotos',24]
+];
+function hojaRegistroSono(m, ps, fotosDe){
+  const filas = [cabXml(COLUMNAS_SONO)]; let r = 1;
+  ps.forEach(p => {
+    const tomas = tomasDe(p), fs = fotosDe[p.id] || [];
+    tomas.forEach((t, i) => {
+      r++; const c = [], ev = evSonoToma(p, t), fa = formulaAten(p, 'R'+r, 'U'+r);
+      c.push(cN('A'+r, r - 1, 5), cS('B'+r, p.codigo, 5), cN('C'+r, i + 1, 5), cS('D'+r, m.sede, 2), cS('E'+r, p.area, 2), cS('F'+r, p.subarea || '-', 2),
+        cS('G'+r, p.punto, 2), cS('H'+r, p.actividad, 2), cS('I'+r, listaTxt(p.fuentes) || '-', 2));
+      c.push(cN('J'+r, serialFecha(t.fecha), 3), cN('K'+r, serialHora(t.hora), 4), celdaNum('L'+r, t.tiempo), cN('M'+r, t.leq, 5),
+        celdaNum('N'+r, t.lmin), celdaNum('O'+r, t.lmax), celdaNum('P'+r, t.lpeak));
+      c.push(...celdasProt(p, ['Q', 'R', 'S', 'T', 'U', 'V'], r));
+      c.push(fa ? cF('W'+r, fa, ev.aten != null ? ev.aten : '', 5, ev.aten == null) : cS('W'+r, '-', 5));
+      c.push(cF('X'+r, `IF(Q${r}="NO UTILIZA",M${r},IF(ISNUMBER(W${r}),M${r}-W${r},""))`, ev.leqProt != null ? ev.leqProt : '', 5, ev.leqProt == null),
+        cN('Y'+r, p.lmp, 5), cF('Z'+r, `Y${r}-3`, p.lmp - 3, 5));
+      c.push(cF('AA'+r, `IF(ISNUMBER(X${r}),X${r}-Y${r},"")`, ev.leqProt != null ? Math.round((ev.leqProt - p.lmp) * 100) / 100 : '', 5, ev.leqProt == null),
+        cF('AB'+r, resultadoXls('X'+r, 'Y'+r, 'Z'+r), txtEstadoSonoXls(ev.estado), 5, true), cS('AC'+r, p.observaciones || '', 2), fotoCelda('AD'+r, fs));
+      filas.push(`<row r="${r}">${c.join('')}</row>`);
+    });
+  });
+  return hojaXml(colsXml(COLUMNAS_SONO), filas, colL(COLUMNAS_SONO.length - 1), r);
+}
+// Dosimetría (36 columnas, A–AJ)
+const COLUMNAS_DOSI = [
+  ['N°',5],['Código',11],['Trabajador',30],['Sede',13],['Área',20],['Subárea',20],['Puesto de trabajo',24],['Actividad',30],['Fuentes generadoras de ruido',30],
+  ['Fecha',12],['Horario',14],['Hora de colocación',10],['Hora de retiro',10],['Tiempo de medición (h:min)',11],['Jornada (h)',8],['Dosímetro (N.° de serie)',13],
+  ['Leq medido dB(A)',10],['Lmax dB(A)',9],['Lpeak (dB)',9],['Dosis 8 h (%)',10],
+  ['Protector auditivo 1',26],['NRR protector 1 (dB)',9],['Estado del protector 1',12],['Protector auditivo 2',26],['NRR protector 2 (dB)',9],['Estado del protector 2',12],
+  ['Atenuación efectiva NIOSH (dB)',11],['Nivel con protección dB(A)',11],['Dosis con protección (%)',11],['LMP dB(A) (R.M. 375-2008-TR)',11],
+  ['Leq sin protección − LMP (dB)',11],['Resultado sin protección (referencia)',16],['Nivel con protección − LMP (dB)',11],['Resultado (con protección auditiva)',20],
+  ['Observaciones de campo',40],['Fotos',24]
+];
+// estilos de dosimetría: los de siempre más el 10 (número con dos decimales) para las dosis
+const ESTILOS_DOSI = ESTILOS.replace('<numFmts count="3">', '<numFmts count="4">').replace('<numFmt numFmtId="166" formatCode="0.0"/>', '<numFmt numFmtId="166" formatCode="0.0"/><numFmt numFmtId="167" formatCode="0.00"/>')
+  .replace('<cellXfs count="10">', '<cellXfs count="11">').replace('</cellXfs>', '<xf numFmtId="167" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>\n</cellXfs>');
+const txtEstadoDosiXls = (e, med) => med ? 'EN MEDICIÓN' : txtEstadoSonoXls(e);
+function hojaRegistroDosi(m, ps, fotosDe){
+  const filas = [cabXml(COLUMNAS_DOSI)];
   ps.forEach((p, k) => {
-    const r = k + 2, c = [], ev = evaluar(p.lecturas, p.actividadLux);
-    c.push(cN('A'+r, k + 1, 5), cS('B'+r, p.codigo, 5), cS('C'+r, m.sede, 2), cS('D'+r, p.area, 2), cS('E'+r, p.subarea || '-', 2),
-      cS('F'+r, p.linea || '-', 2), cS('G'+r, p.puesto, 2), cS('H'+r, p.ubicacion || '-', 2), cN('I'+r, serialFecha(p.fecha), 3), cN('J'+r, serialHora(p.hora), 4));
-    for(let i = 0; i < 5; i++){ const ref = colL(10 + i) + r; c.push(p.lecturas[i] != null ? cN(ref, p.lecturas[i], 5) : `<c r="${ref}" s="5"/>`); }
-    c.push(cF('P'+r, `IF(COUNT(K${r}:O${r})=0,"",AVERAGE(K${r}:O${r}))`, ev.prom != null ? Math.round(ev.prom * 1000) / 1000 : null, 6));
-    c.push(cS('Q'+r, p.actividad, 2), cN('R'+r, p.actividadLux, 5), cS('S'+r, txtEstado(ev.estado), 5), cS('T'+r, p.observaciones || '', 2));
-    const fs = fotosDe[p.id] || [];
-    c.push(fs.length ? cF('U'+r, `HYPERLINK("FOTOS/${fs[0]}","${fs.join(', ')}")`, fs.join(', '), 7, true) : cS('U'+r, '', 2));
+    const r = k + 2, c = [], ev = evDosi(p), med = !esNum(p.leq), fa = formulaAten(p, 'V'+r, 'Y'+r);
+    c.push(cN('A'+r, k + 1, 5), cS('B'+r, p.codigo, 5), cS('C'+r, p.trabajador, 2), cS('D'+r, m.sede, 2), cS('E'+r, p.area, 2), cS('F'+r, p.subarea || '-', 2),
+      cS('G'+r, p.puesto, 2), cS('H'+r, p.actividad, 2), cS('I'+r, listaTxt(p.fuentes) || '-', 2));
+    c.push(cN('J'+r, serialFecha(p.fecha), 3), cS('K'+r, p.turno || '-', 5),
+      p.horaIni ? cN('L'+r, serialHora(p.horaIni), 4) : cS('L'+r, '-', 5), p.horaFin ? cN('M'+r, serialHora(p.horaFin), 4) : cS('M'+r, '-', 5),
+      esNum(p.tiempo) ? cN('N'+r, p.tiempo / 1440, 4) : cS('N'+r, '-', 5), celdaNum('O'+r, p.jornada), cS('P'+r, p.dosimetro, 5));
+    c.push(med ? celdaVacia('Q'+r) : cN('Q'+r, p.leq, 5), celdaNum('R'+r, p.lmax), celdaNum('S'+r, p.lpeak),
+      med ? cS('T'+r, '-', 5) : cF('T'+r, `100*POWER(2,(Q${r}-AD${r})/3)`, Math.round(ev.dosis * 100) / 100, 10));
+    c.push(...celdasProt(p, ['U', 'V', 'W', 'X', 'Y', 'Z'], r));
+    c.push(fa ? cF('AA'+r, fa, ev.aten != null ? ev.aten : '', 5, ev.aten == null) : cS('AA'+r, '-', 5));
+    if(med) c.push(cS('AB'+r, '-', 5), cS('AC'+r, '-', 5));
+    else c.push(cF('AB'+r, `IF(U${r}="NO UTILIZA",Q${r},IF(ISNUMBER(AA${r}),Q${r}-AA${r},""))`, ev.nivelProt != null ? ev.nivelProt : '', 5, ev.nivelProt == null),
+      cF('AC'+r, `IF(ISNUMBER(AB${r}),100*POWER(2,(AB${r}-AD${r})/3),"")`, ev.dosisProt != null ? Math.round(ev.dosisProt * 100) / 100 : '', 10, ev.dosisProt == null));
+    c.push(cN('AD'+r, p.lmp, 5));
+    if(med) c.push(cS('AE'+r, '-', 5), cS('AF'+r, 'EN MEDICIÓN', 5), cS('AG'+r, '-', 5), cS('AH'+r, 'EN MEDICIÓN', 5));
+    else c.push(cF('AE'+r, `Q${r}-AD${r}`, Math.round((p.leq - p.lmp) * 100) / 100, 5), cF('AF'+r, `IF(Q${r}>AD${r},"NO CUMPLE","CUMPLE")`, ev.estadoSin, 5, true),
+      cF('AG'+r, `IF(ISNUMBER(AB${r}),AB${r}-AD${r},"")`, ev.nivelProt != null ? Math.round((ev.nivelProt - p.lmp) * 100) / 100 : '', 5, ev.nivelProt == null),
+      cF('AH'+r, resultadoXls('AB'+r, 'AD'+r, `(AD${r}-3)`), txtEstadoSonoXls(ev.estado), 5, true));
+    c.push(cS('AI'+r, p.observaciones || '', 2), fotoCelda('AJ'+r, fotosDe[p.id] || []));
     filas.push(`<row r="${r}">${c.join('')}</row>`);
   });
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
-<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${filas.join('')}</sheetData>
-<autoFilter ref="A1:${ult}${ps.length + 1}"/></worksheet>`;
+  return hojaXml(colsXml(COLUMNAS_DOSI), filas, colL(COLUMNAS_DOSI.length - 1), ps.length + 1, '<pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/>');
 }
 function hojaDatos(m, ps, ahora){
-  const fechas = ps.map(p => p.fecha).sort();
+  const fechas = ps.flatMap(p => tomasDe(p).map(t => t.fecha)).filter(Boolean).sort();
   const rango = !fechas.length ? '' : fechas[0] === fechas[fechas.length - 1] ? fmtFecha(fechas[0]) : `Del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length - 1])}`;
   const areas = [...new Set(ps.map(p => p.area))].join(' · ');
   const filas = [
@@ -1253,40 +1760,8 @@ function hojaDatos(m, ps, ahora){
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15"/>
 <cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="80" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
 }
-// Sonometría: mismo orden que el consolidado (A–H, Hora, Leq medido … Resultado, Observaciones) y al final los datos extra de campo
-const COLUMNAS_SONO = [
-  ['N°',6],['Código del punto',13],['Sede',13],['Área',22],['Subárea',22],['Punto de medición',28],['Actividad',30],['Fecha',12],['Hora',8],
-  ['Leq medido dB(A)',10],['Protección auditiva utilizada',24],['NRR (dB)',8],['NRR ajustado (dB)',10],['Leq con protección dB(A)',11],
-  ['LMP dB(A) (R.M. 375-2008-TR)',11],['Límite de acción dB(A)',10],['Leq con protección − LMP (dB)',12],['Resultado preliminar',20],
-  ['Observaciones de campo',42],['Tiempo de medición (min)',10],['Lmin dB(A)',9],['Lmax dB(A)',9],['Lpeak (dB)',9],['Fotos',24]
-];
-const celdaNum = (ref, v, s = 5) => esNum(v) ? cN(ref, v, s) : cS(ref, '-', s);
-const txtProteccion = p => { const pr = proteccion(p.proteccion); return !pr || !pr.f ? 'NO UTILIZA' : [pr.xls, p.modelo].filter(Boolean).join(' '); };
-function hojaRegistroSono(m, ps, fotosDe){
-  const ult = colL(COLUMNAS_SONO.length - 1);
-  const cols = COLUMNAS_SONO.map((c, i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('');
-  const filas = [`<row r="1" ht="48" customHeight="1">${COLUMNAS_SONO.map((c, i) => cS(colL(i) + '1', c[0], 1)).join('')}</row>`];
-  ps.forEach((p, k) => {
-    const r = k + 2, c = [], ev = evaluarSono(p), pr = proteccion(p.proteccion);
-    c.push(cN('A'+r, k + 1, 5), cS('B'+r, p.codigo, 5), cS('C'+r, m.sede, 2), cS('D'+r, p.area, 2), cS('E'+r, p.subarea || '-', 2),
-      cS('F'+r, p.punto, 2), cS('G'+r, p.actividad, 2), cN('H'+r, serialFecha(p.fecha), 3), cN('I'+r, serialHora(p.hora), 4));
-    c.push(cN('J'+r, p.leq, 5), cS('K'+r, txtProteccion(p), 2), celdaNum('L'+r, pr && pr.f ? p.nrr : null));
-    c.push(pr && pr.f && esNum(p.nrr) ? cF('M'+r, `MAX(0,(L${r}-7)*${pr.f})`, ev.nrrAj, 5) : cS('M'+r, '-', 5));
-    c.push(cF('N'+r, `IF(ISNUMBER(M${r}),J${r}-M${r},J${r})`, ev.leqProt, 5), cN('O'+r, p.lmp, 5), cF('P'+r, `O${r}-3`, p.lmp - 3, 5),
-      cF('Q'+r, `N${r}-O${r}`, Math.round((ev.leqProt - p.lmp) * 100) / 100, 5), cS('R'+r, txtEstadoSonoXls(ev.estado), 5), cS('S'+r, p.observaciones || '', 2));
-    c.push(celdaNum('T'+r, p.tiempo), celdaNum('U'+r, p.lmin), celdaNum('V'+r, p.lmax), celdaNum('W'+r, p.lpeak));
-    const fs = fotosDe[p.id] || [];
-    c.push(fs.length ? cF('X'+r, `HYPERLINK("FOTOS/${fs[0]}","${fs.join(', ')}")`, fs.join(', '), 7, true) : cS('X'+r, '', 2));
-    filas.push(`<row r="${r}">${c.join('')}</row>`);
-  });
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
-<sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${filas.join('')}</sheetData>
-<autoFilter ref="A1:${ult}${ps.length + 1}"/></worksheet>`;
-}
 function hojaDatosSono(m, ps, ahora){
-  const fechas = ps.map(p => p.fecha).sort();
+  const fechas = ps.flatMap(p => tomasDe(p).map(t => t.fecha)).filter(Boolean).sort();
   const rango = !fechas.length ? '' : fechas[0] === fechas[fechas.length - 1] ? fmtFecha(fechas[0]) : `Del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length - 1])}`;
   const areas = [...new Set(ps.map(p => p.area))].join(' · ');
   const filas = [
@@ -1303,9 +1778,30 @@ function hojaDatosSono(m, ps, ahora){
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15"/>
 <cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="80" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
 }
+function hojaDatosDosi(m, ps, ahora){
+  const fechas = ps.flatMap(p => tomasDe(p).map(t => t.fecha)).filter(Boolean).sort();
+  const rango = !fechas.length ? '' : fechas[0] === fechas[fechas.length - 1] ? fmtFecha(fechas[0]) : `Del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length - 1])}`;
+  const areas = [...new Set(ps.map(p => p.area))].join(' · ');
+  const enMed = ps.filter(p => !esNum(p.leq)).length;
+  const filas = [
+    ['Tipo de riesgo monitoreado', 'AGENTE FÍSICO – DOSIMETRÍA'], ['Cliente', m.cliente], ['Sede', m.sede], ['Domicilio', m.domicilio || ''],
+    ['Fecha del monitoreo', rango], ['Áreas evaluadas', areas], ['N° de trabajadores evaluados', ps.length], ['Códigos incluidos', rangoCodigos(ps)],
+    ['Trabajadores todavía en medición', enMed ? `${enMed} (sin resultado al exportar)` : 'Ninguno'],
+    ['N° de trabajadores en el centro', m.trabajadores || ''], ['N° de trabajadores expuestos', m.expuestos || ''],
+    ['Persona de contacto', m.contacto || ''], ['Jornada evaluada', m.jornada || ''], ['Dosímetros', m.dosimetros || ''], ['Calibrador acústico', m.calibrador || ''],
+    ['Dosis', '100 × 2^((Leq − LMP)/3): dosis proyectada a la jornada de 8 h, tasa de intercambio de 3 dB'],
+    ['Criterio de la atenuación (NRR)', CRITERIO_NRR], ['Técnico responsable del registro', m.tecnico],
+    ['Prefijo de codificación', m.prefijo], ['Exportado el', fmtFH(ahora)], ['Generado con', `OSG Registro de campo v${APP_VERSION}`]
+  ];
+  const rows = [`<row r="1" ht="22" customHeight="1">${cS('A1', 'DATOS DEL MONITOREO – DOSIMETRÍA', 9)}</row>`];
+  filas.forEach(([k, v], i) => { const r = i + 3; rows.push(`<row r="${r}">${cS('A'+r, k, 8)}${typeof v === 'number' ? cN('B'+r, v, 2) : cS('B'+r, v, 2)}</row>`); });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="15"/>
+<cols><col min="1" max="1" width="34" customWidth="1"/><col min="2" max="2" width="80" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
+}
 function crearXlsx(m, ps, fotosDe, ahora){
-  const sono = esSono(m);
-  const n = ps.length + 1, ult = colL((sono ? COLUMNAS_SONO : COLUMNAS).length - 1);
+  const sono = esSono(m), dosi = esDosi(m);
+  const n = (dosi ? ps.length : nFilas(ps)) + 1, ult = colL((dosi ? COLUMNAS_DOSI : sono ? COLUMNAS_SONO : COLUMNAS).length - 1);
   return unir(zipPartes([
     {nombre:'[Content_Types].xml', datos:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
@@ -1315,9 +1811,9 @@ function crearXlsx(m, ps, fotosDe, ahora){
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="REGISTRO" sheetId="1" r:id="rId1"/><sheet name="DATOS DEL MONITOREO" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">REGISTRO!$A$1:$${ult}$${n}</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`},
     {nombre:'xl/_rels/workbook.xml.rels', datos:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
-    {nombre:'xl/styles.xml', datos:ESTILOS},
-    {nombre:'xl/worksheets/sheet1.xml', datos:sono ? hojaRegistroSono(m, ps, fotosDe) : hojaRegistro(m, ps, fotosDe)},
-    {nombre:'xl/worksheets/sheet2.xml', datos:sono ? hojaDatosSono(m, ps, ahora) : hojaDatos(m, ps, ahora)}
+    {nombre:'xl/styles.xml', datos:dosi ? ESTILOS_DOSI : ESTILOS},
+    {nombre:'xl/worksheets/sheet1.xml', datos:dosi ? hojaRegistroDosi(m, ps, fotosDe) : sono ? hojaRegistroSono(m, ps, fotosDe) : hojaRegistro(m, ps, fotosDe)},
+    {nombre:'xl/worksheets/sheet2.xml', datos:dosi ? hojaDatosDosi(m, ps, ahora) : sono ? hojaDatosSono(m, ps, ahora) : hojaDatos(m, ps, ahora)}
   ]));
 }
 
@@ -1328,11 +1824,18 @@ async function exportar(btn, solo){
   const todos = await puntosDe(m.id);
   const ps = solo ? todos.filter(p => !m.ultimoExport || p.modificado > m.ultimoExport) : todos;
   if(!ps.length){ toast('No hay puntos para exportar'); return; }
+  const enMed = esDosi(m) ? ps.filter(p => !esNum(p.leq)).length : 0;
+  if(enMed){
+    const k = await elegir({icono:'dosimetro', tono:'amb', titulo:enMed === 1 ? '1 trabajador sigue en medición' : `${enMed} trabajadores siguen en medición`,
+      texto:'<p>Todavía no tienen resultado. Si exportas ahora, salen en el Excel con «EN MEDICIÓN»; cuando anotes el Leq, vuelve a exportar.</p>',
+      botones:[{k:'no', t:'Cancelar'}, {k:'si', t:'Exportar igual', cls:'primary'}]});
+    if(k !== 'si') return;
+  }
   if(btn){ btn.disabled = true; btn.textContent = 'Preparando archivo…'; }
   try{
     const ahora = Date.now(), d = new Date(ahora);
     const rango = ps.length === 1 ? ps[0].codigo : `${ps[0].codigo}_a_${ps[ps.length - 1].codigo}`;
-    const fs = ps.map(p => p.fecha).sort(), fechas = fs[0] === fs[fs.length - 1] ? fs[0] : `${fs[0]}_al_${fs[fs.length - 1]}`;
+    const fs = ps.flatMap(p => tomasDe(p).map(t => t.fecha)).filter(Boolean).sort(), fechas = fs[0] === fs[fs.length - 1] ? fs[0] : `${fs[0]}_al_${fs[fs.length - 1]}`;
     const base = `${agenteDe(m).archivo}_${slug(m.cliente)}_${slug(m.sede)}_${fechas}_${rango}`;
     const archivos = [], fotosDe = {};
     for(const p of ps){
@@ -1373,12 +1876,45 @@ const acciones = {
     f.copiadoDe = e.id; $('#mismaSede').innerHTML = cajaMismaSede(f) + cajaOtroAgente(f);
     toast('Datos del centro copiados');
   },
-  prot: b => {
-    const f = S.form; if(!f) return; f.proteccion = b.dataset.v;
-    $$('[data-a="prot"]').forEach(c => c.classList.toggle('on', c === b));
-    const pr = proteccion(f.proteccion); $('#protDatos').hidden = !(pr && pr.f);
+  retirarAhora: b => {
+    const f = S.form; if(!f) return;
+    f.horaFin = horaAhora(); const el = $('[data-f="horaFin"]'); if(el) el.value = f.horaFin;
+    f.tManual = false; autoTiempo(); b.remove();
     f.dirty = true; guardarBorrador(); actualizarEval();
+    const leq = $('[data-f="leq"]'); if(leq){ leq.focus(); leq.scrollIntoView({behavior:'smooth', block:'center'}); }
   },
+  usaProt: b => {
+    const f = S.form; if(!f) return; f.usaProt = b.dataset.v === 'si';
+    if(f.usaProt && !f.prots.length) f.prots = [protVacio()];
+    f.dirty = true; guardarBorrador(); repintarProt();
+  },
+  tipoProt: b => { const f = S.form, x = f && f.prots[Number(b.dataset.i)]; if(!x) return; x.tipo = b.dataset.v; f.dirty = true; guardarBorrador(); repintarProt(); },
+  estadoProt: b => { const f = S.form, x = f && f.prots[Number(b.dataset.i)]; if(!x) return; x.estado = b.dataset.v; f.dirty = true; guardarBorrador(); repintarProt(); },
+  agregarProt: () => { const f = S.form; if(!f || f.prots.length >= 2) return; f.prots.push(protVacio()); f.dirty = true; guardarBorrador(); repintarProt(); },
+  quitarProt: b => { const f = S.form; if(!f) return; f.prots.splice(Number(b.dataset.i), 1); f.dirty = true; guardarBorrador(); repintarProt(); },
+  agregarToma: () => {
+    const f = S.form; if(!f || f.tomas.length >= MAX_TOMAS) return;
+    f.tomas.push(tomaVacia(f.ag === 'ILUMINACIÓN'));
+    f.dirty = true; guardarBorrador(); repintarTomas();
+    const nueva = $$('.toma').pop(); if(nueva) nueva.scrollIntoView({behavior:'smooth', block:'start'});
+  },
+  quitarToma: async b => {
+    const f = S.form, i = Number(b.dataset.i); if(!f || !f.tomas[i]) return;
+    if(!await confirmar(`Se quitará la toma ${i + 1} de este punto, con sus mediciones.`, {titulo:`¿Quitar la toma ${i + 1}?`, si:'Quitar', peligro:true})) return;
+    f.tomas.splice(i, 1); f.dirty = true; guardarBorrador(); repintarTomas();
+  },
+  cond: b => { const f = S.form, i = Number(b.dataset.i), t = f && f.tomas[i]; if(!t) return; t.cond = b.dataset.v; const el = $(`[data-t="${i}"][data-tf="cond"]`); if(el) el.value = t.cond;
+    $$(`[data-a="cond"][data-i="${i}"]`).forEach(c => c.classList.toggle('on', c === b)); f.dirty = true; guardarBorrador(); },
+  opc: b => { const f = S.form; if(!f) return; const k = b.dataset.k; f[k] = f[k] === b.dataset.v ? null : b.dataset.v;
+    $$(`[data-a="opc"][data-k="${k}"]`).forEach(c => c.classList.toggle('on', c.dataset.v === f[k])); f.dirty = true; guardarBorrador(); },
+  opcM: b => { const f = S.form; if(!f) return; const k = b.dataset.k, v = b.dataset.v, a = f[k];
+    if(a.includes(v)) a.splice(a.indexOf(v), 1); else a.push(v);
+    b.classList.toggle('on', a.includes(v));
+    if(k === 'tipoIlum'){ const box = $('#artif'); if(box) box.hidden = !a.includes('ARTIFICIAL'); }
+    f.dirty = true; guardarBorrador(); },
+  agregarFuente: () => { const el = $('#inFuente'); if(el && sumarFuente(el.value)){ const n = $('#inFuente'); if(n) n.focus(); } },
+  sumarFuente: b => sumarFuente(b.dataset.v),
+  quitarFuente: b => { const f = S.form; if(!f) return; f.fuentes.splice(Number(b.dataset.i), 1); f.dirty = true; guardarBorrador(); repintarFuentes(); },
   lmp: b => {
     const f = S.form; if(!f) return; f.lmp = Number(b.dataset.v);
     $$('[data-a="lmp"]').forEach(c => c.classList.toggle('on', c === b));
@@ -1418,7 +1954,7 @@ const acciones = {
     const b = leerBorrador(); if(!b) return render();
     const fotos = [];
     for(const x of b.form.fotos){ const f = await get('fotos', x.id); if(f) fotos.push({id:x.id, blob:f.blob, nuevo:x.nuevo}); }
-    S.form = {...b.form, fotos};
+    S.form = normalizarForm({...b.form, fotos});
     history.pushState({view:'monitoreo', monId:b.monId}, '');
     go('punto', {monId:b.monId, puntoId:b.puntoId});
   },
@@ -1435,14 +1971,16 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if(el.dataset.m !== undefined && S.mform) onInputMon(el);
-  else if((el.dataset.f !== undefined || el.dataset.l !== undefined) && S.form) onInputPunto(el);
+  else if((el.dataset.f !== undefined || el.dataset.t !== undefined || el.dataset.p !== undefined) && S.form) onInputPunto(el);
 });
 document.addEventListener('change', e => { if(e.target.matches('select[data-f]') && S.form) onInputPunto(e.target); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && modalAbierto()) cerrarModal(null); });
-document.addEventListener('keydown', e => { // Enter salta a la siguiente lectura
-  if(e.key === 'Enter' && e.target.dataset && e.target.dataset.l !== undefined){
-    e.preventDefault(); const i = Number(e.target.dataset.l);
-    const sig = $(`[data-l="${i+1}"]`); if(sig) sig.focus(); else e.target.blur();
+document.addEventListener('keydown', e => { // Enter salta a la siguiente lectura de la misma toma; en «Agregar fuente», la agrega
+  if(e.key !== 'Enter') return;
+  if(e.target.id === 'inFuente'){ e.preventDefault(); acciones.agregarFuente(); return; }
+  if(e.target.dataset && e.target.dataset.l !== undefined){
+    e.preventDefault(); const i = Number(e.target.dataset.l), t = e.target.dataset.t;
+    const sig = $(`[data-t="${t}"][data-l="${i+1}"]`); if(sig) sig.focus(); else e.target.blur();
   }
 });
 $('#inCamara').addEventListener('change', onFotos);
@@ -1500,9 +2038,9 @@ const ILUSTRACIONES = {
     ${hoja(56, 204, -12, '#0E652F')}<circle cx="52" cy="78" r="5" fill="#FFED00"/><circle cx="276" cy="82" r="4" fill="#6CB85A"/>`)
 };
 const GUIA = [
-  {bienv:true, t:'Bienvenido', p:'Registra los monitoreos de iluminación y sonometría en campo, con o sin señal, y llévate todo ordenado para el informe.'},
-  {il:'monitoreo', t:'Crea el monitoreo', p:'Elige el agente y escribe el cliente y la sede. El código de cada punto se arma solo: GHI-001 en iluminación, GHS-001 en sonometría.'},
-  {il:'medicion', t:'Mide y anota', p:'Registra el lugar y la medición: lux en iluminación, dB(A) en sonometría. Verás un resultado preliminar al instante.'},
+  {bienv:true, t:'Bienvenido', p:'Registra los monitoreos de iluminación, sonometría y dosimetría en campo, con o sin señal, y llévate todo ordenado para el informe.'},
+  {il:'monitoreo', t:'Crea el monitoreo', p:'Elige el agente y escribe el cliente y la sede. El código se arma solo: GHI-001 en iluminación, GHS-001 en sonometría, GHD-001 en dosimetría.'},
+  {il:'medicion', t:'Mide y anota', p:'Registra el lugar y la medición: lux en iluminación, dB(A) en sonometría y dosimetría. Verás un resultado preliminar al instante.'},
   {il:'foto', t:'Toma la foto', p:'Cada punto lleva su foto, guardada con su código. Todo queda en el celular aunque no tengas señal.'},
   {il:'exportar', t:'Exporta al terminar', p:'Al final de cada jornada, exporta un ZIP con el Excel y las fotos. Lo encuentras en la carpeta Descargas.'}
 ];
@@ -1515,7 +2053,7 @@ function abrirGuia({desdeSplash = false} = {}){
     <div class="gpista" id="gpista">${GUIA.map((g, i) => `<section class="gslide${g.bienv ? ' gbienv' : ''}" aria-label="Paso ${i + 1} de ${GUIA.length}">
       ${g.bienv
         ? `<div class="gcab${desdeSplash ? ' espera' : ''}"><img src="logo-osg.png" alt="OSG"><div class="gnom">OCCUPATIONAL<br>SAFETY<br>GROUP</div></div><div class="gbloque"><h2>${esc(g.t)}</h2><p>${esc(g.p)}</p></div>`
-        : `<div class="gil">${ILUSTRACIONES[g.il]()}</div><h2>${esc(g.t)}</h2><p>${esc(g.p).replace(/GH[IS]-\d{3}…?/g, m => `<span class="nw">${m}</span>`)}</p>`}</section>`).join('')}</div>
+        : `<div class="gil">${ILUSTRACIONES[g.il]()}</div><h2>${esc(g.t)}</h2><p>${esc(g.p).replace(/GH[ISD]-\d{3}…?/g, m => `<span class="nw">${m}</span>`)}</p>`}</section>`).join('')}</div>
     <div class="gpie"><div class="gpuntos" id="gpuntos">${GUIA.slice(1).map(() => '<i></i>').join('')}</div><button class="btn primary" data-g="sig" id="gsig">Comenzar</button></div>`;
   document.body.appendChild(el);
   const pista = $('#gpista'); let idx = 0;
